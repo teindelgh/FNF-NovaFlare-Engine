@@ -41,7 +41,7 @@ class FlxHitbox extends FlxMobileInputManager
 		var newWidth:Int;
 		var newHeight:Int;
 
-		if (ClientPrefs.data.useFlixelCoords)
+		if (ClientPrefs.data.useFlixelCoords || ClientPrefs.data.screenMode != 'Fit')
 		{
 			newWidth = Std.int(FlxG.width);
 			newHeight = Std.int(FlxG.height);

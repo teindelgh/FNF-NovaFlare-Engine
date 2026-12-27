@@ -652,6 +652,15 @@ class PlayState extends MusicBeatState
 			}
 		}
 
+		// added before the rest of the HUD, so health bar, score and ratings draw on top of it
+		var laneUnderlay:games.objects.LaneUnderlay = null;
+		if (ClientPrefs.data.underlayAlpha > 0)
+		{
+			laneUnderlay = new games.objects.LaneUnderlay();
+			laneUnderlay.cameras = [camHUD];
+			add(laneUnderlay);
+		}
+
 		comboGroup = new FlxSpriteGroup();
 		add(comboGroup);
 		cachePopUpScore();
@@ -755,12 +764,6 @@ class PlayState extends MusicBeatState
 		sustainLayer = new FlxTypedGroup<Note>();
 		tapLayer = new FlxTypedGroup<Note>();
 		strumLineNotes = new FlxTypedGroup<StrumNote>();
-		var laneUnderlay:games.objects.LaneUnderlay = null;
-		if (ClientPrefs.data.underlayAlpha > 0)
-		{
-			laneUnderlay = new games.objects.LaneUnderlay();
-			noteGroup.add(laneUnderlay); // added first, so it draws behind notes and receptors
-		}
 		noteGroup.add(sustainLayer);
 		noteGroup.add(strumLineNotes);
 		noteGroup.add(tapLayer);
@@ -2269,7 +2272,7 @@ class PlayState extends MusicBeatState
 
 		for (note in strumline.members)
 			strumLineWidth += note.width;
-		strumLineIsBig = strumLineWidth > StrumBoundaries.getBoundaryWidth().x;
+		strumLineIsBig = strumLineWidth > StrumBoundaries.getBoundaryWidth().x * Math.max(1, games.backend.ArrowSettings.size);
 
 		while (strumLineIsBig)
 		{
@@ -2280,7 +2283,7 @@ class PlayState extends MusicBeatState
 				strumLineWidth += note.width;
 			}
 			trace('Strumline is too big! Shrinking and retrying.');
-			strumLineIsBig = strumLineWidth > StrumBoundaries.getBoundaryWidth().x;
+			strumLineIsBig = strumLineWidth > StrumBoundaries.getBoundaryWidth().x * Math.max(1, games.backend.ArrowSettings.size);
 		}
 	}
 

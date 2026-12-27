@@ -56,7 +56,7 @@ class MusicBeatSubstate extends FlxSubState
 		var newWidth:Int = 0;
 		var newHeight:Int = 0;
 
-		if (ClientPrefs.data.useFlixelCoords)
+		if (ClientPrefs.data.useFlixelCoords || ClientPrefs.data.screenMode != 'Fit')
 		{
 			newWidth = Std.int(FlxG.width);
 			newHeight = Std.int(FlxG.height);
