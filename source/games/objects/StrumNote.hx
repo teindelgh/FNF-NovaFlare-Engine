@@ -113,8 +113,8 @@ class StrumNote extends FlxSprite
 			//trace(initialWidth);
 
 			var pixelScale:Float = ExtraKeysHandler.instance.data.pixelScales != null && mania < ExtraKeysHandler.instance.data.pixelScales.length ? ExtraKeysHandler.instance.data.pixelScales[mania] : 0.7;
-			setGraphicSize((width * (pixelScale + 0.3)) * PlayState.daPixelZoom);
-			trackedScale = pixelScale;
+			setGraphicSize((width * (pixelScale + 0.3)) * PlayState.daPixelZoom * games.backend.ArrowSettings.size);
+			trackedScale = pixelScale * games.backend.ArrowSettings.size;
 
 			var noteAnimInt = getAnimSet(getIndex(mania, noteData)).pixel;
 
@@ -142,6 +142,7 @@ class StrumNote extends FlxSprite
 
 			antialiasing = ClientPrefs.data.antialiasing;
 			trackedScale = ExtraKeysHandler.instance.data.scales != null && mania < ExtraKeysHandler.instance.data.scales.length ? ExtraKeysHandler.instance.data.scales[mania] : 0.7;
+			trackedScale *= games.backend.ArrowSettings.size;
 			setGraphicSize(width * trackedScale);
 
 			animation.addByPrefix('static', 'arrow${getAnimSet(getIndex(mania, noteData)).strum}');
@@ -200,20 +201,33 @@ class StrumNote extends FlxSprite
 		if (!ClientPrefs.data.middleScroll)
 		{
 			x = player == 0 ? 320 : 960;
-			x += ((sWidth * trackedScale) - padding) * (-((PlayState.SONG.mania + 1) / 2) + noteData);
+			var step:Float = (sWidth * trackedScale) - padding;
+			x += step * (-((PlayState.SONG.mania + 1) / 2) + noteData);
+			x += games.backend.ArrowSettings.spacingOffset(noteData, step, 0, PlayState.SONG.mania);
 		}
 		else
 		{
 			var controlledPlayer:Int = ClientPrefs.data.playOpponent ? 0 : 1;
+			var first:Int = 0;
+			var last:Int = PlayState.SONG.mania;
 			if (player == controlledPlayer)
 				x = 640;
 			else
 			{
+				// the other side is split into two halves, each spaced around itself
+				var half:Int = Math.floor(PlayState.SONG.mania / 2);
 				x = 320;
-				if (noteData > Math.floor((PlayState.SONG.mania / 2)))
+				last = half;
+				if (noteData > half)
+				{
 					x = 960;
+					first = half + 1;
+					last = PlayState.SONG.mania;
+				}
 			}
-			x += ((sWidth * trackedScale) - padding) * (-((PlayState.SONG.mania + 1) / 2) + noteData);
+			var step:Float = (sWidth * trackedScale) - padding;
+			x += step * (-((PlayState.SONG.mania + 1) / 2) + noteData);
+			x += games.backend.ArrowSettings.spacingOffset(noteData, step, first, last);
 		}
 		// trace(padding);
 	}

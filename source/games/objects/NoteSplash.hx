@@ -242,7 +242,7 @@ class NoteSplash extends FlxSprite
 		setPosition(x, y);
 
 		if (babyArrow != null)
-			setPosition(babyArrow.x - Note.swagWidth * 0.95, babyArrow.y - Note.swagWidth); // To prevent it from being misplaced for one game tick
+			setPosition(babyArrow.x - splashShiftX(), babyArrow.y - splashShiftY()); // To prevent it from being misplaced for one game tick
 
 		if (note != null)
 			noteData = note.noteData;
@@ -411,15 +411,22 @@ class NoteSplash extends FlxSprite
 		super.kill();
 	}
 
+	// keep the splash centred on the receptor when the arrow size is changed
+	inline function splashShiftX():Float
+		return Note.swagWidth * 0.95 - Note.swagWidth * (games.backend.ArrowSettings.size - 1) / 2;
+
+	inline function splashShiftY():Float
+		return Note.swagWidth - Note.swagWidth * (games.backend.ArrowSettings.size - 1) / 2;
+
 	override function update(elapsed:Float)
 	{
 		if (babyArrow != null)
 		{
 			if (copyX)
-				x = babyArrow.x - Note.swagWidth * 0.95;
+				x = babyArrow.x - splashShiftX();
 
 			if (copyY)
-				y = babyArrow.y - Note.swagWidth;
+				y = babyArrow.y - splashShiftY();
 		}
 		super.update(elapsed);
 		recycleStoppedSplash();

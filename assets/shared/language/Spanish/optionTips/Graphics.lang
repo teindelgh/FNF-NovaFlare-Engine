@@ -17,3 +17,7 @@ fpsRefreshInterval => Intervalo entre actualizaciones de los valores. El valor p
 Watermark => Marca de agua
 showWatermark => Muestra u oculta la marca de agua.
 watermarkScale => Cambia el tamaño de la marca de agua.
+
+Screen => Screen
+hideBlackBars => Fill the side bars so the game uses the full screen
+screenMode => Fit shows bars. Stretch distorts, Zoom crops edges, Balanced does a bit of both.

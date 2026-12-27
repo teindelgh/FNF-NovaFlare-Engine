@@ -43,3 +43,9 @@ pauseButton => Botão de Pausa
 
 compulsionPause => Pausa Forçada
 compulsionPauseNumber => Contagem para Pausa Forçada
+
+Arrows => Arrows
+underlayAlpha => Underlay Alpha
+arrowSize => Arrow Size
+arrowSpacing => Arrow Spacing
+arrowHeight => Arrow Height

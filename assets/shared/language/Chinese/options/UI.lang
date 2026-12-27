@@ -44,3 +44,9 @@ pauseButton => 暂停键
 
 compulsionPause => 强制暂停
 compulsionPauseNumber => 强制暂停次数
+
+Arrows => Arrows
+underlayAlpha => Underlay Alpha
+arrowSize => Arrow Size
+arrowSpacing => Arrow Spacing
+arrowHeight => Arrow Height

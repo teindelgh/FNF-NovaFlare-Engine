@@ -277,6 +277,7 @@ class Note extends FlxSprite
 			{
 				trackedScale = ExtraKeysHandler.instance.data.pixelScales[PlayState.SONG.mania];
 			}
+			trackedScale *= games.backend.ArrowSettings.size;
 		}
 
 		if (ClientPrefs.data.hitsoundType != ClientPrefs.defaultData.hitsoundType)
@@ -373,6 +374,7 @@ class Note extends FlxSprite
 				{
 					prevNote.scale.y *= 1.19;
 					prevNote.scale.y *= (6 / height); // Auto adjust note size
+					prevNote.scale.y *= games.backend.ArrowSettings.size;
 				}
 				prevNote.updateHitbox();
 				// prevNote.setGraphicSize();
@@ -380,7 +382,7 @@ class Note extends FlxSprite
 
 			if (PlayState.isPixelStage)
 			{
-				scale.y *= PlayState.daPixelZoom;
+				scale.y *= PlayState.daPixelZoom * games.backend.ArrowSettings.size;
 				updateHitbox();
 			}
 		}
@@ -450,7 +452,7 @@ class Note extends FlxSprite
 			var mania = 3;
 			if (PlayState.SONG != null)
 				mania = PlayState.SONG.mania;
-			setGraphicSize((width * (ExtraKeysHandler.instance.data.pixelScales[mania] + 0.3)) * PlayState.daPixelZoom);
+			setGraphicSize((width * (ExtraKeysHandler.instance.data.pixelScales[mania] + 0.3)) * PlayState.daPixelZoom * games.backend.ArrowSettings.size);
 
 			loadPixelNoteAnims();
 			antialiasing = false;
@@ -666,7 +668,7 @@ class Note extends FlxSprite
 		if (PlayState.SONG != null)	mania = PlayState.SONG.mania;
 		var Mscale = ExtraKeysHandler.instance.data.scales[mania];
 		if (PlayState.isPixelStage) Mscale = ExtraKeysHandler.instance.data.pixelScales[mania];
-		var sWidth = Note.swagWidthUnscaled * Mscale;
+		var sWidth = Note.swagWidthUnscaled * Mscale * games.backend.ArrowSettings.size;
 
 		var strumX:Float = myStrum.x;
 		var strumY:Float = myStrum.y;
@@ -674,7 +676,7 @@ class Note extends FlxSprite
 		var strumAlpha:Float = myStrum.alpha;
 		var strumDirection:Float = myStrum.direction;
 
-		distance = (0.45 * (Conductor.songPosition - strumTime) * songSpeed * multSpeed);
+		distance = (0.45 * (Conductor.songPosition - strumTime) * songSpeed * multSpeed * games.backend.ArrowSettings.size);
 		if (!myStrum.downScroll)
 			distance *= -1;
 
@@ -724,7 +726,7 @@ class Note extends FlxSprite
 			var swagRect:FlxRect = clipRect;
 			if (swagRect == null) swagRect = FlxRect.get(0, 0, frameWidth, frameHeight);
 			
-			var time:Float = FlxMath.bound((Conductor.songPosition - strumTime) / (swagRect.height * scale.y / (0.45 * FlxMath.roundDecimal(follow.songSpeed, 2))), 0, 1);
+			var time:Float = FlxMath.bound((Conductor.songPosition - strumTime) / (swagRect.height * scale.y / (0.45 * FlxMath.roundDecimal(follow.songSpeed, 2) * games.backend.ArrowSettings.size)), 0, 1);
 			if (time >= 1) {
 				follow.invalidateNote(this);
 				return;

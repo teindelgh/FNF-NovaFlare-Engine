@@ -30,6 +30,8 @@ import general.shaders.MobileShaderConverter;
 	public var renderThread:Bool = true;
 	public var vsync:Bool = false;
 	public var resolution:String = 'Native';
+	public var screenMode:String = 'Fit';
+	public var hideBlackBars:Bool = false;
 	public var colorblindMode:String = 'None';
 	public var lowQuality:Bool = false;
 	public var gameQuality:Int = #if mobile 0 #else 1 #end;
@@ -53,6 +55,10 @@ import general.shaders.MobileShaderConverter;
 
 	// Gameplay
 	public var downScroll:Bool = false;
+	public var underlayAlpha:Float = 0;
+	public var arrowSize:Int = 100;
+	public var arrowSpacing:Int = 100;
+	public var arrowHeight:Int = 0;
 	public var middleScroll:Bool = false;
 	public var flipChart:Bool = false;
 	public var ghostTapping:Bool = true;

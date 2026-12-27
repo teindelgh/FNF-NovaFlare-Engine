@@ -391,6 +391,7 @@ class PlayState extends MusicBeatState
 		
 		// for lua
 		instance = this;
+		games.backend.ArrowSettings.active = true;
 		hscriptGrp = new HScriptPack();
 		hscriptArray = hscriptGrp.scriptMembers;
 
@@ -754,6 +755,12 @@ class PlayState extends MusicBeatState
 		sustainLayer = new FlxTypedGroup<Note>();
 		tapLayer = new FlxTypedGroup<Note>();
 		strumLineNotes = new FlxTypedGroup<StrumNote>();
+		var laneUnderlay:games.objects.LaneUnderlay = null;
+		if (ClientPrefs.data.underlayAlpha > 0)
+		{
+			laneUnderlay = new games.objects.LaneUnderlay();
+			noteGroup.add(laneUnderlay); // added first, so it draws behind notes and receptors
+		}
 		noteGroup.add(sustainLayer);
 		noteGroup.add(strumLineNotes);
 		noteGroup.add(tapLayer);
@@ -765,6 +772,8 @@ class PlayState extends MusicBeatState
 
 		opponentStrums = new FlxTypedGroup<StrumNote>();
 		playerStrums = new FlxTypedGroup<StrumNote>();
+		if (laneUnderlay != null)
+			laneUnderlay.follow(ClientPrefs.data.playOpponent ? opponentStrums : playerStrums);
 
 		botplayTxt = new FlxText(400, timeBar.y + 55, FlxG.width - 800, "BOTPLAY", 32);
 		botplayTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
@@ -2170,7 +2179,7 @@ class PlayState extends MusicBeatState
 	private function generateStaticArrows(player:Int):Void
 	{
 		var strumLineX:Float = ClientPrefs.data.middleScroll ? STRUM_X_MIDDLESCROLL : STRUM_X;
-		var strumLineY:Float = ClientPrefs.data.downScroll ? (FlxG.height - 150) : 50;
+		var strumLineY:Float = games.backend.ArrowSettings.strumY(ClientPrefs.data.downScroll);
 		for (i in 0...PlayState.SONG.mania + 1)
 		{
 			// FlxG.log.add(i);
@@ -2749,8 +2758,9 @@ class PlayState extends MusicBeatState
 		if (unspawnNotes[0] != null)
 		{
 			var time:Float = spawnTime * playbackRate;
-			if (songSpeed < 1)
-				time /= songSpeed;
+			var visualSpeed:Float = songSpeed * games.backend.ArrowSettings.size;
+			if (visualSpeed < 1)
+				time /= visualSpeed;
 			if (unspawnNotes[0].multSpeed < 1)
 				time /= unspawnNotes[0].multSpeed;
 			var spawnCount:Int = 0;
@@ -5265,6 +5275,7 @@ class PlayState extends MusicBeatState
 
 	override function destroy()
 	{
+		games.backend.ArrowSettings.active = false;
 		MouseEffect.leaveGameplay();
 		#if (VIDEOS_ALLOWED && hxvlc)
 		pausedVideos.destroy();

@@ -44,3 +44,9 @@ pauseButton => Pause Button
 
 compulsionPause => Compulsion Pause
 compulsionPauseNumber => Compulsion Pause Count
+
+Arrows => Arrows
+underlayAlpha => Underlay Alpha
+arrowSize => Arrow Size
+arrowSpacing => Arrow Spacing
+arrowHeight => Arrow Height

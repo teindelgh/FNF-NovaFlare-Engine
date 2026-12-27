@@ -21,3 +21,7 @@ Watermark => 水印设置
 
 showWatermark => 显示水印
 watermarkScale => 水印大小
+
+Screen => Screen
+hideBlackBars => Fill the side bars so the game uses the full screen
+screenMode => Fit shows bars. Stretch distorts, Zoom crops edges, Balanced does a bit of both.

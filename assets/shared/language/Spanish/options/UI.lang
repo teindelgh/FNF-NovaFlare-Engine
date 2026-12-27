@@ -38,3 +38,9 @@ scoreZoom => Acercamiento al acertar una nota
 pauseButton => Botón de pausa
 compulsionPause => Permitir forzar la apertura del menú de pausa
 compulsionPauseNumber => Pulsaciones necesarias para forzar la pausa
+
+Arrows => Arrows
+underlayAlpha => Underlay Alpha
+arrowSize => Arrow Size
+arrowSpacing => Arrow Spacing
+arrowHeight => Arrow Height

@@ -266,6 +266,7 @@ class Main extends Sprite
 		#end
 
 		addChild(createGame(gameConfig.initialState));
+		FlxG.scaleMode = new general.backend.ScreenScaleMode();
 
 		#if FLX_DEBUG
 		FlxG.debugger.visible = false;

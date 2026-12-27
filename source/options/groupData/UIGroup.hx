@@ -32,6 +32,23 @@ class UIGroup extends OptionCata
 		var option:Option = new Option(this, 'keyboardViewer', BOOL);
 		addOption(option);
 
+		/////--Arrows--\\\\\
+
+		var option:Option = new Option(this, 'Arrows', TEXT);
+		addOption(option);
+
+		var option:Option = new Option(this, 'underlayAlpha', FLOAT, [0, 1, 1]);
+		addOption(option);
+
+		var option:Option = new Option(this, 'arrowSize', INT, [50, 150, '%']);
+		addOption(option);
+
+		var option:Option = new Option(this, 'arrowSpacing', INT, [50, 150, '%']);
+		addOption(option);
+
+		var option:Option = new Option(this, 'arrowHeight', INT, [-100, 300, 'px']);
+		addOption(option);
+
 		/////--TimeBar--\\\\\
 
 		var option:Option = new Option(this, 'TimeBar', TEXT);

@@ -21,3 +21,7 @@ Watermark => Watermark
 
 showWatermark => Show Watermark
 watermarkScale => Watermark Scale
+
+Screen => Screen
+hideBlackBars => Hide Black Bars
+screenMode => Screen Mode

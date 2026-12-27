@@ -19,3 +19,7 @@ Watermark => Marca de agua
 
 showWatermark => Mostrar marca de agua
 watermarkScale => Tamaño de la marca de agua
+
+Screen => Screen
+hideBlackBars => Hide Black Bars
+screenMode => Screen Mode

@@ -44,3 +44,9 @@ pauseButton => 在游玩时左上角添加暂停按钮
 
 compulsionPause => 你可以强制打开暂停菜单
 compulsionPauseNumber => 按多少次暂停键强行打开暂停菜单
+
+Arrows => Arrows
+underlayAlpha => Darkness of the black strip behind your arrows. 0 is off.
+arrowSize => Size of arrows. Scroll speed changes with it.
+arrowSpacing => Space between arrows
+arrowHeight => Higher values move arrows toward the middle of the screen

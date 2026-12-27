@@ -44,3 +44,9 @@ pauseButton => Adicionar botão de pausa no jogo
 
 compulsionPause => Você pode forçar a abertura do menu de pausa
 compulsionPauseNumber => Quantas vezes pressionar o botão para forçar a pausa
+
+Arrows => Arrows
+underlayAlpha => Darkness of the black strip behind your arrows. 0 is off.
+arrowSize => Size of arrows. Scroll speed changes with it.
+arrowSpacing => Space between arrows
+arrowHeight => Higher values move arrows toward the middle of the screen

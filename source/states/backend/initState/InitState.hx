@@ -75,6 +75,7 @@ class InitState extends MusicBeatState
 		FlxG.save.bind('funkin', CoolUtil.getSavePath());
 
 		ClientPrefs.loadPrefs();
+		general.backend.ScreenScaleMode.refresh(); // apply the saved screen mode
 		var maxTextureSize:Int = GL.getParameter(GL.MAX_TEXTURE_SIZE);
 		ImageCompression.configure(maxTextureSize, 0, ClientPrefs.data.imageCompressionRatio,
 			ClientPrefs.data.minImageCompressionSize);

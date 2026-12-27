@@ -33,3 +33,9 @@ scoreZoom => Hace que la puntuación tenga un efecto de ritmo al acertar notas.
 pauseButton => Botón de pausa
 compulsionPause => Permite forzar la apertura del menú de pausa.
 compulsionPauseNumber => Cantidad de veces que hay que pulsar para forzar la pausa.
+
+Arrows => Arrows
+underlayAlpha => Darkness of the black strip behind your arrows. 0 is off.
+arrowSize => Size of arrows. Scroll speed changes with it.
+arrowSpacing => Space between arrows
+arrowHeight => Higher values move arrows toward the middle of the screen

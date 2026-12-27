@@ -15,6 +15,9 @@ class GraphicsGroup extends OptionCata
 	private var previousVSync:Bool;
 	#end
 
+	private var screenModeOption:Option;
+	private var hideBlackBarsOption:Option;
+
 	public function new(X:Float, Y:Float, width:Float, height:Float)
 	{
 		super(X, Y, width, height);
@@ -112,6 +115,19 @@ class GraphicsGroup extends OptionCata
 		option.onChange = ImageCompression.refreshPreferences;
 		addOption(option);
 
+		/////--Screen--\\\\\
+
+		var option:Option = new Option(this, 'Screen', TEXT);
+		addOption(option);
+
+		hideBlackBarsOption = new Option(this, 'hideBlackBars', BOOL);
+		addOption(hideBlackBarsOption);
+		hideBlackBarsOption.onChange = onChangeHideBlackBars;
+
+		screenModeOption = new Option(this, 'screenMode', STRING, ['Fit', 'Stretch', 'Zoom', 'Balanced']);
+		addOption(screenModeOption);
+		screenModeOption.onChange = onChangeScreenMode;
+
 		/////--FPScounter--\\\\\
 
 		var option:Option = new Option(this, 'FPScounter', TEXT);
@@ -150,6 +166,23 @@ class GraphicsGroup extends OptionCata
 		addOption(option);
 
 		changeHeight(0); //初始化真正的height
+	}
+
+	// The two screen settings always agree: bars are hidden in every mode except Fit.
+	function onChangeHideBlackBars():Void
+	{
+		final hide = ClientPrefs.data.hideBlackBars;
+		if (hide == (ClientPrefs.data.screenMode != 'Fit')) return;
+		screenModeOption.setValue(hide ? 'Stretch' : 'Fit');
+		screenModeOption.updateDisText();
+		general.backend.ScreenScaleMode.refresh();
+	}
+
+	function onChangeScreenMode():Void
+	{
+		hideBlackBarsOption.setValue(ClientPrefs.data.screenMode != 'Fit');
+		@:privateAccess hideBlackBarsOption.boolButton.updateDisplay();
+		general.backend.ScreenScaleMode.refresh();
 	}
 
 	function resoData():Array<Array<String>>

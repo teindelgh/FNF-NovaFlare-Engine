@@ -44,3 +44,9 @@ pauseButton => Add pauseButton in game
 
 compulsionPause => You can force open pause menu
 compulsionPauseNumber => How many times to press the button to force a pause
+
+Arrows => Arrows
+underlayAlpha => Darkness of the black strip behind your arrows. 0 is off.
+arrowSize => Size of arrows. Scroll speed changes with it.
+arrowSpacing => Space between arrows
+arrowHeight => Higher values move arrows toward the middle of the screen
