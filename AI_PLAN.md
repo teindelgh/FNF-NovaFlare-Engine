@@ -147,7 +147,7 @@ Files: `source/states/freeplayState/` (FreeplayState.hx,
 objects/song/SongRect.hx, objects/song/DiffRect.hx). The user may attach a
 screenshot of the current screen if you ask.
 
-### Task 3: More note skins. Status: TODO
+### Task 3: More note skins. Status: IN PROGRESS
 
 - More skins, preferably osu!mania style (for example circle, bar, diamond).
   Make original art. Do not copy a community skin without permission.
