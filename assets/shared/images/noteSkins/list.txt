@@ -2,3 +2,5 @@ Future
 Chip
 Classic
 Stepmania
+Bar
+Diamond
