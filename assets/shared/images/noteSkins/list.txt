@@ -4,3 +4,5 @@ Classic
 Stepmania
 Bar
 Diamond
+Block
+Ring
