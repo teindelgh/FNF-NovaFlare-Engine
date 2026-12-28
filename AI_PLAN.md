@@ -147,7 +147,7 @@ Files: `source/states/freeplayState/` (FreeplayState.hx,
 objects/song/SongRect.hx, objects/song/DiffRect.hx). The user may attach a
 screenshot of the current screen if you ask.
 
-### Task 3: More note skins. Status: IN PROGRESS
+### Task 3: More note skins. Status: DONE
 
 - More skins, preferably osu!mania style (for example circle, bar, diamond).
   Make original art. Do not copy a community skin without permission.
@@ -279,7 +279,7 @@ headers do not overlap the difficulties; search a mod name and a song name; tap
 random during a search; play a replay; disable a mod from the mod button and
 come back; turn Hide N/A off and on in User Interface.
 
-### Task 3: More note skins (code pushed, waiting for the user's OK on the pictures)
+### Task 3: More note skins (DONE, QuickCheck green on 93e8b81a)
 
 **Files:** new `NOTE_assets-bar`, `-diamond`, `-block` and `-ring` (.png, .xml) in
 `assets/shared/images/noteSkins/`; `list.txt`; Classic and Stepmania files
@@ -300,5 +300,4 @@ separate setting and were not changed.
 **Phone checks:** Options > skin menu, pick Bar, Diamond, Block, Ring,
 Classic and Stepmania; play with taps and holds, upscroll and downscroll, and a 6 or 9 key song.
 
-**Next AI:** if the user is happy with the pictures and QuickCheck is green, set
-Task 3 to DONE.
+The user approved closing the task.
