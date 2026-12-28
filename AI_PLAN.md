@@ -278,3 +278,26 @@ with 662+ songs, all screen modes, Chinese mod names with the English font.
 headers do not overlap the difficulties; search a mod name and a song name; tap
 random during a search; play a replay; disable a mod from the mod button and
 come back; turn Hide N/A off and on in User Interface.
+
+### Task 3: More note skins (code pushed, waiting for the user's OK on the pictures)
+
+**Files:** new `NOTE_assets-bar` and `NOTE_assets-diamond` (.png, .xml) in
+`assets/shared/images/noteSkins/`; `list.txt`; Classic and Stepmania files
+renamed to lower case.
+
+**Choices:** Chip already is a circle skin, so only Bar and Diamond were added.
+Original art, drawn in red/green/blue so Note RGB tints it per lane. The
+Classic/Stepmania bug was confirmed by reading `getNoteSkinPostfix`.
+
+**Checked:** XML parses and has every animation name the default skin has; a
+rendered preview with the lane colours from `extrakeys.json`.
+
+**Untested:** in the game. Bar and Diamond have no pixel art, so pixel stages
+use the default pixel notes (as Classic and Stepmania do). Splashes are a
+separate setting and were not changed.
+
+**Phone checks:** Options > skin menu, pick Bar, Diamond, Classic and Stepmania;
+play with taps and holds, upscroll and downscroll, and a 6 or 9 key song.
+
+**Next AI:** if the user is happy with the pictures and QuickCheck is green, set
+Task 3 to DONE.
