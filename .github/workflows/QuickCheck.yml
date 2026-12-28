@@ -1,0 +1,71 @@
+name: QuickCheck
+
+# Type-checks the Haxe code for Android WITHOUT building the APK.
+# Runs by itself whenever code is pushed to build2.
+on:
+  push:
+    branches:
+      - build2
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: quickcheck-${{ github.ref }}
+      cancel-in-progress: true
+
+    steps:
+      - uses: actions/checkout@main
+
+      - name: Prepare frozen Haxe dependencies
+        uses: ./.github/actions/hmm-dependencies
+
+      - uses: nttld/setup-ndk@main
+        id: setup-ndk
+        with:
+          ndk-version: r29
+
+      - uses: actions/setup-java@main
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install libraries
+        run: |
+          haxelib setup ~/haxelib
+          haxelib --global git hmm https://github.com/NovaFlare-Engine-haxelib/hmm-3.1.0 70aca779a9d374a6e6b83c18715a3991a147ca37 --skip-dependencies --quiet
+          haxelib --global run hmm install
+          python tools/resolve-hmm.py verify --input hmm.json --repair --global-hmm
+
+      - name: Configure Android
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          haxelib run lime config ANDROID_SDK $ANDROID_HOME
+          haxelib run lime config ANDROID_NDK_ROOT $ANDROID_NDK_HOME
+          haxelib run lime config JAVA_HOME $JAVA_HOME
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Prepare Origin editor layouts
+        shell: pwsh
+        run: ./tools/setup-origin-editor-layouts.ps1 -AssetsRoot "$env:GITHUB_WORKSPACE/_build/origin-editor-build-assets"
+
+      - name: Prepare render libraries
+        shell: pwsh
+        run: |
+          ./tools/setup-novaflare-render-dependencies.ps1 -Component GenerationalGC,ImmixReclaim,ImmixMark,RenderThreadRepair,ImageCoordinates,Resolution,Android16K,CairoGC
+          haxelib run lime rebuild android
+          if ($LASTEXITCODE -ne 0) { throw 'Lime native rebuild failed' }
+
+      - name: Generate project files
+        run: haxelib run lime update android "-DORIGIN_ASSETS_PATH=$GITHUB_WORKSPACE/_build/origin-editor-build-assets"
+
+      - name: Check the code
+        run: haxe export/release/android/haxe/release.hxml --no-output

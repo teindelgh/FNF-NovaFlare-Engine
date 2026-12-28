@@ -1,0 +1,209 @@
+# Build 2 plan (every AI reads this whole file first)
+
+You are one AI in a chain. Each AI does ONE task, records what it did in this
+file, and the next AI carries on from here. The last task reviews everything.
+
+## The user
+
+- New to GitHub and app building. Uses an Android phone only (wide screen,
+  2460x1080). Uses ZArchiver for files.
+- Explain in plain words, with exact taps. Ask them to do as little as possible.
+- Wants no bugs. Be careful, and never claim something works if you did not check it.
+
+## The project
+
+- NovaFlare Engine 1.2.5 Christmas, a Friday Night Funkin' engine in Haxe,
+  based on Psych Engine. Goal: Roblox Funky Friday style play, offline.
+- Upstream: https://github.com/NovaFlare-Engine-Concentration/FNF-NovaFlare-Engine
+- Fork: https://github.com/teindelgh/FNF-NovaFlare-Engine
+- Work branch: `build2`. It starts from `new-options`, which holds the first
+  round of settings.
+- Mods live in `/storage/emulated/0/.NovaFlare Engine/` (hidden folder), unless
+  the user chose a custom storage folder.
+- Android builds are signed with `key.keystore` from the repo, so a new build
+  should install over the old one. Still remind the user to back up mods.
+
+### Already added (keep these working)
+
+| Setting | Menu | Behavior |
+| --- | --- | --- |
+| Underlay Alpha | Game UI > Arrows | Dark strip behind the player's arrows, 0 is off |
+| Arrow Size | Game UI > Arrows | 50-150%, scroll speed changes with it |
+| Arrow Spacing | Game UI > Arrows | 50-150% |
+| Arrow Height | Game UI > Arrows | Moves arrows toward the middle, upscroll and downscroll |
+| Hide Black Bars | Graphics > Screen | Full screen |
+| Screen Mode | Graphics > Screen | Fit, Stretch, Zoom, Balanced |
+
+Main files: `source/games/backend/ArrowSettings.hx`,
+`source/games/objects/LaneUnderlay.hx`,
+`source/general/backend/ScreenScaleMode.hx`,
+`source/options/groupData/UIGroup.hx` and `GraphicsGroup.hx`,
+labels in `assets/shared/language/`.
+
+Known limits: Zoom hides parts of the on-screen buttons, including most of the
+pause button. With high Arrow Height, missed notes can vanish while still on
+screen. Large Arrow Size with wide Spacing can make both sides overlap. These
+settings apply only to the regular NovaFlare mode.
+
+## Rules
+
+1. Work only on `build2`. Never commit to `main` or `new-options`, never
+   force-push, never open a pull request into `main`.
+2. Never start MobileBuild. The user starts it once, after the final review.
+3. Pull the newest `build2` before you start. Do only the first task in the
+   list below that is not DONE or SKIPPED. If it says IN PROGRESS, an earlier
+   AI stopped halfway: check its commits and finish it.
+4. Before changing code, mark your task IN PROGRESS and push. Check this file
+   against the code, then tell the user your plan. If you need answers, ask them
+   all at once at the start. If the user does not know, pick the safest choice
+   and write it down here.
+5. Keep existing settings, mods and saved scores working. A new option should
+   default to the current behavior unless its task says otherwise.
+6. Everything new must look built into NovaFlare: same fonts, colors,
+   animations, menu categories and wording.
+7. Commit in small steps with clear messages. Do not reformat or "clean up" code
+   outside your task. Do not add debug text to the screen.
+8. After pushing code, wait for the **QuickCheck** action on `build2` to pass.
+   It type-checks without building the APK. Fix it until it is green. If you
+   cannot see Actions results, ask the user to check the Actions tab.
+9. Before finishing, review your own diff line by line, looking for: upscroll
+   and downscroll, hold notes, pixel stages, touch controls, all four screen
+   modes, 1 to 10 keys, empty or missing data, and old save data. For pure
+   logic (sorting, timing math, search), write a throwaway test and run it if
+   you can.
+10. You cannot run the game on a phone. List what is untested.
+11. If a part cannot be made to work, undo its commits, mark it SKIPPED with the
+    reason, and do not hold up the rest.
+12. If you cannot push to GitHub, tell the user immediately and stop.
+
+When you finish: set your task to DONE, fill in your handoff entry at the bottom,
+push, and tell the user in a few plain sentences what you did and that they can
+now start the next AI chat with the same message.
+
+## Removed from this build
+
+**Cut-off main menu.** The user believes their installed mods cause it. An
+earlier temporary fix (and its debug text) has been reverted. Do not work on it.
+
+## Tasks, in order
+
+### Task 1: Timing presets. Status: TODO
+
+Add a preset option in Timings: Default, osu!mania lazer, osu!mania standard,
+Funky Friday.
+
+Look at `source/games/backend/Rating.hx`, `judgeNote` in
+`source/general/backend/Conductor.hx`,
+`source/options/groupData/GamePlayGroup.hx`, and every other use of the window
+settings (ResultsScreen, Replay, PlayState, editors).
+
+Current defaults in ms: marvelous 15, sick 45, good 90, bad 135, safeFrames 10.
+Window options are integers from 0 to 166. **Default** must restore these exactly.
+
+osu!mania windows are +/- ms and depend on OD. "Standard" is assumed to mean
+osu!stable. The six tiers marvelous, sick, good, bad, shit, miss map to osu's six.
+
+| Judgement | Stable | Lazer at OD 0 / 5 / 10 |
+| --- | --- | --- |
+| MAX | 16 | 22.4 / 19.4 / 13.9 |
+| 300 | 64 - 3*OD | 64 / 49 / 34 |
+| 200 | 97 - 3*OD | 97 / 82 / 67 |
+| 100 | 127 - 3*OD | 127 / 112 / 97 |
+| 50 | 151 - 3*OD | 151 / 136 / 121 |
+| Miss | 188 - 3*OD | 188 / 173 / 158 |
+
+Sources: https://osu.ppy.sh/wiki/en/Gameplay/Judgement/osu!mania and
+https://github.com/ppy/osu/blob/master/osu.Game.Rulesets.Mania/Scoring/ManiaHitWindows.cs
+(check them again).
+
+- Lazer interpolates between the OD points, floors and adds 0.5.
+- At OD 8 both have the same effective windows. Add an OD choice, default 8.
+- Accuracy differs: stable counts MAX and 300 equally (then 200, 100, 50, out of
+  300). Lazer counts MAX as 305 and 300, 200, 100, 50 out of 305.
+- Miss limits exceed the current options at low OD. Check the hit zone allows it.
+- Funky Friday: no official values were found. One forum comment says Sick is
+  +/-50 ms (unverified). Do not invent the rest. Ask the user for values, or
+  label the preset "approximate".
+
+### Task 2: Redesign Freeplay. Status: TODO
+
+- Songs sorted and grouped by mod name (`SongMetadata.folder`, or the mod's
+  `pack.json` name).
+- Search finds song name OR mod name (`startSearch` now does name and composer).
+- A "Hide N/A" on/off option in the most fitting Options category, default on.
+  "N/A" is the fallback when a week file has no composer (4th item of a song
+  entry) or charters (5th). On: hide each empty field or line, including
+  "mapped by N/A" and "Charter: N/A". Off: as now. Real names always show.
+- Sentence case instead of all lower case, **for display only**. Internal names
+  load charts and save scores.
+- Less bland, but still clearly NovaFlare.
+- Test scrolling, search, random, replays and the mod button with 662+ songs.
+
+Files: `source/states/freeplayState/` (FreeplayState.hx,
+objects/song/SongRect.hx, objects/song/DiffRect.hx). The user may attach a
+screenshot of the current screen if you ask.
+
+### Task 3: More note skins. Status: TODO
+
+- More skins, preferably osu!mania style (for example circle, bar, diamond).
+  Make original art. Do not copy a community skin without permission.
+- Cover hold notes, receptors, splashes and all key counts.
+- Current list: `assets/shared/images/noteSkins/list.txt` (Future, Chip, Classic,
+  Stepmania). Files are `NOTE_assets-name.png` and `.xml`.
+- Likely bug, confirm it: `getNoteSkinPostfix` in `Note.hx` lower-cases the skin
+  name, but the Classic and Stepmania files are capitalized, so they probably do
+  not load on Android.
+- Show the user pictures of the new skins before finishing.
+
+### Task 4: Extra keys and mod mechanics. Status: TODO
+
+- Extra keys already exist: `assets/shared/data/extrakeys.json` covers 1 to 10
+  keys. Check them (touch controls, arrow settings, note skins) before writing
+  anything new.
+- Lua and HScript are enabled, so many mechanics may already work. Ask the user
+  which mods fail and for the error each shows.
+- Mechanics written into another engine's compiled code must be ported one by one.
+  Ask which ones matter.
+
+### Task 5: Play other engines' mods without switching. Status: TODO
+
+The user wants mods made for other engines to work inside regular NovaFlare,
+including PC-only mods where possible.
+
+- Say honestly that no engine can promise every mod works, and agree on two or
+  three specific mods first.
+- Psych mods (0.7.3 to 1.0.4) already work from `mods/`.
+- Options > General > Switch engine offers Origin Funkin (V-Slice) and CodeName.
+  Both fail with "folder does not exist" because
+  `Funkin/OriginFunkin/assets/` and `Funkin/CodeName/assets/` are missing in the
+  storage folder. Adding the official assets may fix switching without a build
+  (untested). Checks are in `OriginFunkinMode.hx` and `CodeNameMode.hx`.
+- Their mod folders: `Funkin/OriginFunkin/mods-vslice/` and
+  `Funkin/CodeName/mods-codename/`. The modes are isolated
+  (`source-originFunkin/`, `source-codename/`).
+- Possible approach: convert or load V-Slice and Codename charts into regular
+  mode (vendored moonchart, converters in `source/developer/editors/converter/`).
+  Scripts use other APIs and are unlikely to convert. Windows .exe mods cannot
+  run on Android without a port.
+
+### Task 6: Final review and connecting everything. Status: TODO
+
+- Review the whole diff from `new-options` to `build2` as if someone else wrote
+  it. Do not trust the handoff notes; check them.
+- Check the tasks work together (options menus, saved settings, language files in
+  all languages, new skins with every key count, new Freeplay with converted
+  songs).
+- Ask the user whether to also fix the "Known limits" above.
+- Fix what you find. QuickCheck must be green on the last commit.
+- Give the user: how to start MobileBuild (Actions > MobileBuild > Run workflow >
+  branch `build2`), a reminder to back up mods, and one short phone checklist
+  built from the handoff notes, including anything skipped.
+- If the build fails, or the user reports bugs from the phone, fix them on
+  `build2`.
+
+## Handoff notes
+
+Each AI adds an entry: files changed, choices made, what was checked and how,
+what is untested, what the user must check on the phone.
+
+(none yet)
