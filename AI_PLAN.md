@@ -159,7 +159,7 @@ screenshot of the current screen if you ask.
   not load on Android.
 - Show the user pictures of the new skins before finishing.
 
-### Task 4: Extra keys and mod mechanics. Status: IN PROGRESS
+### Task 4: Extra keys and mod mechanics. Status: DONE
 
 - Extra keys already exist: `assets/shared/data/extrakeys.json` covers 1 to 10
   keys. Check them (touch controls, arrow settings, note skins) before writing
@@ -301,3 +301,39 @@ separate setting and were not changed.
 Classic and Stepmania; play with taps and holds, upscroll and downscroll, and a 6 or 9 key song.
 
 The user approved closing the task.
+
+### Task 4: Extra keys and mod mechanics (DONE, QuickCheck green on 22ca15c6)
+
+**User's answers:** wants support for mod mechanics in general, not specific
+failures. Mostly plays Vs. Shaggy, QT Termination and many others.
+
+**Files:** `MobileControls.hx`, `MusicBeatState.hx`, `MusicBeatSubstate.hx`,
+`PlayState.hx`, both editor playtests, `HScript.hx`, `FunkinLua.hx`,
+`ReflectionFunctions.hx`.
+
+**Fixed / added:**
+- Touch d-pads have 4 lanes, so other key counts now use the hitbox for that
+  song. The saved control setting is unchanged.
+- Hitbox with 1-3 keys no longer recolours 4 zones that do not exist.
+- HScript `keyboardJustPressed/Pressed/Released` returned false for plain key
+  names such as `space`.
+- Lua: `addToGroup`, `setCameraScroll`, `addCameraScroll`,
+  `setCameraFollowPoint`, `addCameraFollowPoint`, `updateScoreText`; callbacks
+  `onKeyPressPre`, `onKeyReleasePre`.
+
+**Checked:** QuickCheck; diff review; compared Lua function names with Psych
+Engine 5c67ced; every note skin has the animations for all `extrakeys.json`
+colours. No mod was downloaded or run.
+
+**Still not supported:** changing key count in the middle of a song;
+`getTranslationPhrase`, `getFileTranslation`, `loadMultipleFrames`; mechanics
+compiled into another engine's program.
+
+**Known limit:** the middle lane on 1, 3, 5, 7 and 9 keys is bound to Space, the
+same as the extra Space touch button, so either one triggers both.
+
+**Untested (never run on a phone):** all of the above.
+
+**Phone checks:** with d-pad controls selected, play a 6 or 9 key song (hitbox
+should appear), then a 4 key song (d-pad as before); play a 1-3 key song; in a
+dodge mod, tap the Space button.
