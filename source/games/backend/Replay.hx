@@ -69,6 +69,8 @@ typedef StateRecord = {
 	var noteOffset:Int;
 	var botPlay:Bool;
 	var gameplaySettingsJson:String;
+	@:optional var timingPreset:String; // missing in older replays: Default
+	@:optional var osuOD:Int;
 }
 
 class Replay extends FlxBasic
@@ -548,7 +550,7 @@ class ReplaySave {
 				"cpuControlled", "practiceMode", "instakillOnMiss", "playOpponent", "flipChart",
 				"songScore", "ratingPercent", "ratingFC", "songHits", "highestCombo", "songMisses",
 				"hitMapTime", "hitMapMs", "replayVersion", "sickCount", "goodCount", "badCount", "shitCount",
-				"mania", "safeFrames", "ratingOffset", "noteOffset", "botPlay", "gameplaySettingsJson"
+				"mania", "safeFrames", "ratingOffset", "noteOffset", "botPlay", "gameplaySettingsJson", "timingPreset", "osuOD"
 			];
 			for (i in 0...fields.length) {
 				var key = fields[i];
@@ -643,6 +645,7 @@ class ReplaySave {
 		txtSave.add('Rating Offset: ${stateRecord.ratingOffset}\n');
 		txtSave.add('Note Offset: ${stateRecord.noteOffset}\n');
 		txtSave.add('Bot Play: ${stateRecord.botPlay}\n');
+		txtSave.add('Timing Preset: ${stateRecord.timingPreset} (OD ${stateRecord.osuOD})\n');
 
 			var txtFileName:String = StringTools.replace(fileName, ".rsd", ".txt");
 			var txtPath:String = folder + txtFileName;

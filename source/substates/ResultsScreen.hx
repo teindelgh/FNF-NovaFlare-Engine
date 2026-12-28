@@ -37,6 +37,7 @@ import games.backend.Song;
 import games.backend.Replay;
 import games.backend.Replay.StateRecord;
 import games.backend.Replay.ReplaySaveResult;
+import games.backend.TimingRules;
 import states.loadingState.LoadingState;
 #if sys
 import sys.thread.Deque;
@@ -110,7 +111,8 @@ class ResultsScreen extends MusicBeatSubstate
 		0x7FFF0000 // miss
 	];
 
-	var safeZoneOffset:Float = (ClientPrefs.data.safeFrames / 60) * 1000;
+	// The preset this result was played with, not necessarily the one selected now.
+	var timing:TimingRules;
 
 	public function new(x:Float, y:Float)
 	{
@@ -127,10 +129,12 @@ class ResultsScreen extends MusicBeatSubstate
 			game.NoteTime = freeplayRecord.hitMapTime;
 			game.NoteMs = freeplayRecord.hitMapMs;
 			game.replayExam = null;
+			timing = TimingRules.fromRecord(freeplayRecord);
 		}
 		else
 		{
 			game = PlayState.instance;
+			timing = TimingRules.active;
 		}
 
 		camBG = new FlxCamera();
@@ -281,7 +285,7 @@ class ResultsScreen extends MusicBeatSubstate
 		opTextAdd('PracticeMode: ' + practice, 1);
 		opTextAdd('Instakill: ' + instakill, 2);
 		opTextAdd('Botplay: ' + botplay, 1);
-		opTextAdd('', 2);
+		opTextAdd('Timing: ' + timing.shortName(), 2);
 
 		var opponent:String = 'Disable';
 		if (isFromFreeplay)
@@ -501,7 +505,9 @@ class ResultsScreen extends MusicBeatSubstate
 			ratingOffset: ClientPrefs.data.ratingOffset,
 			noteOffset: ClientPrefs.data.noteOffset,
 			botPlay: ClientPrefs.getGameplaySetting('botplay', 'bool'),
-			gameplaySettingsJson: haxe.Json.stringify(ClientPrefs.data.gameplaySettings)
+			gameplaySettingsJson: haxe.Json.stringify(ClientPrefs.data.gameplaySettings),
+			timingPreset: timing.preset,
+			osuOD: timing.od
 		};
 	}
 
@@ -702,23 +708,12 @@ class ResultsScreen extends MusicBeatSubstate
 
 		for (i in 0...Math.floor(game.NoteTime.length - 1))
 		{
-			if (Math.abs(game.NoteMs[i]) <= ClientPrefs.data.marvelousWindow && ClientPrefs.data.marvelousRating)
-				color = ColorArray[0];
-			else if (Math.abs(game.NoteMs[i]) <= ClientPrefs.data.sickWindow)
-				color = ColorArray[1];
-			else if (Math.abs(game.NoteMs[i]) <= ClientPrefs.data.goodWindow)
-				color = ColorArray[2];
-			else if (Math.abs(game.NoteMs[i]) <= ClientPrefs.data.badWindow)
-				color = ColorArray[3];
-			else if (Math.abs(game.NoteMs[i]) <= safeZoneOffset)
-				color = ColorArray[4];
-			else
-				color = ColorArray[5];
+			color = ColorArray[timing.classify(game.NoteMs[i])];
 
-			if (Math.abs(game.NoteMs[i]) <= safeZoneOffset)
+			if (Math.abs(game.NoteMs[i]) <= timing.zone)
 			{
 				FlxSpriteUtil.drawCircle(graphNote, graphNote.width * (game.NoteTime[i] / game.songLength),
-					graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (game.NoteMs[i] / safeZoneOffset), noteSize, color);
+					graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (game.NoteMs[i] / timing.zone), noteSize, color);
 			}
 			else
 			{
@@ -729,46 +724,46 @@ class ResultsScreen extends MusicBeatSubstate
 
 		FlxSpriteUtil.drawRect(graphNote, 0, graphNote.height * 0.5 - 1, graphNote.width, 2, 0x7FFFFFFF);
 
-		if (ClientPrefs.data.marvelousRating)
+		if (timing.marvelous)
 		{
 			FlxSpriteUtil.drawRect(graphNote, 0,
-				graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (ClientPrefs.data.marvelousWindow / safeZoneOffset) - 1, graphNote.width, 2,
+				graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (timing.marvelousWindow / timing.zone) - 1, graphNote.width, 2,
 				ColorArrayAlpha[0]);
 			FlxSpriteUtil.drawRect(graphNote, 0,
-				graphNote.height * 0.5 - graphNote.height * 0.5 * MoveSize * (ClientPrefs.data.marvelousWindow / safeZoneOffset) - 1, graphNote.width, 2,
+				graphNote.height * 0.5 - graphNote.height * 0.5 * MoveSize * (timing.marvelousWindow / timing.zone) - 1, graphNote.width, 2,
 				ColorArrayAlpha[0]);
 		} // marvelous
 
-		if (!(ClientPrefs.data.marvelousWindow >= ClientPrefs.data.sickWindow && ClientPrefs.data.marvelousRating))
+		if (!(timing.marvelousWindow >= timing.sickWindow && timing.marvelous))
 		{
 			FlxSpriteUtil.drawRect(graphNote, 0,
-				graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (ClientPrefs.data.sickWindow / safeZoneOffset) - 1, graphNote.width, 2,
+				graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (timing.sickWindow / timing.zone) - 1, graphNote.width, 2,
 				ColorArrayAlpha[1]);
 			FlxSpriteUtil.drawRect(graphNote, 0,
-				graphNote.height * 0.5 - graphNote.height * 0.5 * MoveSize * (ClientPrefs.data.sickWindow / safeZoneOffset) - 1, graphNote.width, 2,
+				graphNote.height * 0.5 - graphNote.height * 0.5 * MoveSize * (timing.sickWindow / timing.zone) - 1, graphNote.width, 2,
 				ColorArrayAlpha[1]);
 		} // sick
 
-		if ((ClientPrefs.data.marvelousWindow <= ClientPrefs.data.goodWindow && ClientPrefs.data.marvelousRating)
-			|| ClientPrefs.data.sickWindow <= ClientPrefs.data.goodWindow)
+		if ((timing.marvelousWindow <= timing.goodWindow && timing.marvelous)
+			|| timing.sickWindow <= timing.goodWindow)
 		{
 			FlxSpriteUtil.drawRect(graphNote, 0,
-				graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (ClientPrefs.data.goodWindow / safeZoneOffset) - 1, graphNote.width, 2,
+				graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (timing.goodWindow / timing.zone) - 1, graphNote.width, 2,
 				ColorArrayAlpha[2]);
 			FlxSpriteUtil.drawRect(graphNote, 0,
-				graphNote.height * 0.5 - graphNote.height * 0.5 * MoveSize * (ClientPrefs.data.goodWindow / safeZoneOffset) - 1, graphNote.width, 2,
+				graphNote.height * 0.5 - graphNote.height * 0.5 * MoveSize * (timing.goodWindow / timing.zone) - 1, graphNote.width, 2,
 				ColorArrayAlpha[2]);
 		} // good
 
-		if ((ClientPrefs.data.marvelousWindow <= ClientPrefs.data.badWindow && ClientPrefs.data.marvelousRating)
-			|| ClientPrefs.data.sickWindow <= ClientPrefs.data.badWindow
-			|| ClientPrefs.data.goodWindow <= ClientPrefs.data.badWindow)
+		if ((timing.marvelousWindow <= timing.badWindow && timing.marvelous)
+			|| timing.sickWindow <= timing.badWindow
+			|| timing.goodWindow <= timing.badWindow)
 		{
 			FlxSpriteUtil.drawRect(graphNote, 0,
-				graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (ClientPrefs.data.badWindow / safeZoneOffset) - 1, graphNote.width, 2,
+				graphNote.height * 0.5 + graphNote.height * 0.5 * MoveSize * (timing.badWindow / timing.zone) - 1, graphNote.width, 2,
 				ColorArrayAlpha[3]);
 			FlxSpriteUtil.drawRect(graphNote, 0,
-				graphNote.height * 0.5 - graphNote.height * 0.5 * MoveSize * (ClientPrefs.data.badWindow / safeZoneOffset) - 1, graphNote.width, 2,
+				graphNote.height * 0.5 - graphNote.height * 0.5 * MoveSize * (timing.badWindow / timing.zone) - 1, graphNote.width, 2,
 				ColorArrayAlpha[3]);
 		} // bad
 
@@ -792,25 +787,24 @@ class ResultsScreen extends MusicBeatSubstate
 
 		for (i in 0...Math.floor(game.NoteTime.length - 1))
 		{
-			if (Math.abs(game.NoteMs[i]) <= ClientPrefs.data.marvelousWindow && ClientPrefs.data.marvelousRating)
-				numMarvelous++;
-			else if (Math.abs(game.NoteMs[i]) <= ClientPrefs.data.sickWindow)
-				numSicks++;
-			else if (Math.abs(game.NoteMs[i]) <= ClientPrefs.data.goodWindow)
-				numGoods++;
-			else if (Math.abs(game.NoteMs[i]) <= ClientPrefs.data.badWindow)
-				numBads++;
-			else if (Math.abs(game.NoteMs[i]) <= safeZoneOffset)
-				numShits++;
+			switch (timing.classify(game.NoteMs[i]))
+			{
+				case 0: numMarvelous++;
+				case 1: numSicks++;
+				case 2: numGoods++;
+				case 3: numBads++;
+				case 4: numShits++;
+				default:
+			}
 		}
 
-		var height:Int = ClientPrefs.data.marvelousRating ? Std.int(300 / 5) : Std.int(300 / 4);
-		if (ClientPrefs.data.marvelousRating)
-			addRate(height, 'Marvelous', Reflect.field(ClientPrefs.data, 'marvelousWindow'), numMarvelous, ColorArray[0]);
-		addRate(height, 'Sick', Reflect.field(ClientPrefs.data, 'sickWindow'), numSicks, ColorArray[1]);
-		addRate(height, 'Good', Reflect.field(ClientPrefs.data, 'goodWindow'), numGoods, ColorArray[2]);
-		addRate(height, 'Bad', Reflect.field(ClientPrefs.data, 'badWindow'), numBads, ColorArray[3]);
-		addRate(height, 'Shit', (ClientPrefs.data.safeFrames / 60) * 1000, numShits, ColorArray[4]);
+		var height:Int = timing.marvelous ? Std.int(300 / 5) : Std.int(300 / 4);
+		if (timing.marvelous)
+			addRate(height, 'Marvelous', timing.marvelousWindow, numMarvelous, ColorArray[0]);
+		addRate(height, 'Sick', timing.sickWindow, numSicks, ColorArray[1]);
+		addRate(height, 'Good', timing.goodWindow, numGoods, ColorArray[2]);
+		addRate(height, timing.label('bad'), timing.badWindow, numBads, ColorArray[3]);
+		addRate(height, timing.label('shit'), timing.zone, numShits, ColorArray[4]);
 	}
 
 	function addRate(height:Int, RateName:String, ms:Float, number:Int, color:FlxColor)
