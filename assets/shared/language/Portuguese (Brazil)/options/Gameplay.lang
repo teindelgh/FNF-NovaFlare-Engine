@@ -19,6 +19,8 @@ healthDrainOPPOMult => Multiplicador de Drenagem do Oponente
 
 
 judgement => Julgamento
+timingPreset => Predefinição de Timing
+osuOD => OD do osu!
 
 safeFrames => Frames Seguros
 marvelousWindow => Janela Maravilhoso

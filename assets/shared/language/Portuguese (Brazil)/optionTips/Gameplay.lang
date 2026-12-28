@@ -19,6 +19,8 @@ healthDrainOPPOMult => Multiplicador de drenagem de vida no modo oponente
 
 
 judgement => Julgamento
+timingPreset => Regras de tempo e precisão. Os controles de janela só funcionam no Default.
+osuOD => Rigor das predefinições do osu!. Quanto maior, mais rigoroso.
 
 safeFrames => Altera quantos frames você tem para acertar uma nota mais cedo ou tarde
 marvelousWindow => Quantos milissegundos existem no julgamento MARAVILHOSO

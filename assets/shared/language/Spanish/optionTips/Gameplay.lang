@@ -17,6 +17,8 @@ healthDrainOPPO => Activa la pérdida de vida al jugar como oponente.
 healthDrainOPPOMult => Multiplicador de pérdida de vida al jugar como oponente.
 
 judgement => Calificaciones
+timingPreset => Reglas de tiempo y precisión. Los controles de ventana solo funcionan en Default.
+osuOD => Exigencia de los preajustes de osu!. Más alto es más estricto.
 
 safeFrames => Cambia el margen de tiempo para acertar una nota antes o después.
 marvelousWindow => Margen en milisegundos para la calificación MARVELOUS.

@@ -19,6 +19,8 @@ healthDrainOPPOMult => Opponent Drain Mult
 
 
 judgement => Judgement
+timingPreset => Timing Preset
+osuOD => osu! OD
 
 safeFrames => Safe Frames
 marvelousWindow => Marvelous Window

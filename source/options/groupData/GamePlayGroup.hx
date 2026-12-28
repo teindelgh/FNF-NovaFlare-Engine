@@ -3,6 +3,9 @@ package options.groupData;
 
 class GamePlayGroup extends OptionCata
 {
+	private var previousPreset:String;
+	private var windowOptions:Array<Option> = [];
+
     public function new(X:Float, Y:Float, width:Float, height:Float)
 	{
         super(X, Y, width, height);
@@ -59,6 +62,14 @@ class GamePlayGroup extends OptionCata
         var option:Option = new Option(this, 'judgement', TEXT);
 		addOption(option);
 
+		previousPreset = ClientPrefs.data.timingPreset;
+		var option:Option = new Option(this, 'timingPreset', STRING, games.backend.TimingRules.PRESETS);
+		option.onChange = onChangeTimingPreset;
+		addOption(option);
+
+		var option:Option = new Option(this, 'osuOD', INT, [0, 10]);
+		addOption(option);
+
         var option:Option = new Option(this, 'marvelousRating', BOOL);
 		addOption(option);
 
@@ -70,18 +81,23 @@ class GamePlayGroup extends OptionCata
 
 		var option:Option = new Option(this, 'safeFrames', FLOAT, [0, 10, 1]);
 		addOption(option);
+		windowOptions.push(option);
 
 		var option:Option = new Option(this, 'marvelousWindow', INT, [0, 166, 'MS']);
 		addOption(option);
+		windowOptions.push(option);
 
 	    var option:Option = new Option(this, 'sickWindow', INT, [0, 166, 'MS']);
 		addOption(option);
+		windowOptions.push(option);
 
 	    var option:Option = new Option(this, 'goodWindow', INT, [0, 166, 'MS']);
 		addOption(option);
+		windowOptions.push(option);
 
 	    var option:Option = new Option(this, 'badWindow', INT, [0, 166, 'MS']);
 		addOption(option);
+		windowOptions.push(option);
 		
 	    /////--Gameplaybackend--\\\\\
 
@@ -110,6 +126,16 @@ class GamePlayGroup extends OptionCata
         changeHeight(0); //初始化真正的height
     }
     
+	// Going back to Default from another preset puts the original windows back.
+	function onChangeTimingPreset():Void
+	{
+		final preset:String = ClientPrefs.data.timingPreset;
+		if (preset == games.backend.TimingRules.DEFAULT && previousPreset != preset)
+			for (option in windowOptions)
+				option.resetData();
+		previousPreset = preset;
+	}
+
     function changeState(type:Int) {
 		OptionsState.instance.moveState(type);
 	}

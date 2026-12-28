@@ -19,6 +19,8 @@ healthDrainOPPOMult => 对手的推条系数
 
 
 judgement => 判定设置
+timingPreset => 判定时间与准度规则。判定时间滑块仅在 Default 下生效。
+osuOD => osu! 预设的严格程度。数值越高越严格。
 
 safeFrames => 修改整体判定大小系数
 marvelousWindow => 更改Marvelous评分判定的最大区间

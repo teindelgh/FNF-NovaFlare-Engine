@@ -17,6 +17,8 @@ healthDrainOPPO => El oponente reduce la vida
 healthDrainOPPOMult => Multiplicador de pérdida de vida del oponente
 
 judgement => Calificaciones
+timingPreset => Preajuste de ritmo
+osuOD => OD de osu!
 
 safeFrames => Ventana de tolerancia
 marvelousWindow => Ventana de «Marvelous»

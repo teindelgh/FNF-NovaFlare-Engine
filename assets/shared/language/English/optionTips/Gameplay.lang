@@ -19,6 +19,8 @@ healthDrainOPPOMult => Health drain multiplier on opponent mode
 
 
 judgement => Judgement
+timingPreset => Hit windows and accuracy rules. The window sliders only work on Default.
+osuOD => Strictness for the osu! presets. Higher is stricter.
 
 safeFrames => Changes how many frames you have for hitting a note earlier or late
 marvelousWindow => How many milliseconds are in the MARVELOUS judge

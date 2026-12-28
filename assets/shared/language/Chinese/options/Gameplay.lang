@@ -19,6 +19,8 @@ healthDrainOPPOMult => 对手推条系数
 
 
 judgement => 判定设置
+timingPreset => 判定预设
+osuOD => osu! OD
 
 safeFrames => 判定宽容帧数
 marvelousWindow => Marvelous区间
