@@ -172,6 +172,18 @@ class MobileControls extends FlxTypedSpriteGroup<FlxMobileInputManager>
 		}
 	}
 
+	/**
+	 * The touch d-pads only have 4 lanes, so charts with another key count
+	 * use the hitbox for that song. The saved setting is not changed.
+	 */
+	public static function gameplayType():Null<Int>
+	{
+		var song = games.PlayState.SONG;
+		if (song != null && song.mania != 3 && get_mode() < 4)
+			return 4;
+		return null;
+	}
+
 	public static function set_mode(mode:Int = 0)
 	{
 		FlxG.save.data.mobileControlsMode = mode;
@@ -193,6 +205,10 @@ class MobileControls extends FlxTypedSpriteGroup<FlxMobileInputManager>
 	public function updateButtonsColors()
 	{
 		// Dynamic Controls Color
+		// A hitbox with another key count is already colored per lane, and may have fewer than 4 zones.
+		if (forcedControl == 4 && hitbox.buttonNotes.length != 4)
+			return;
+
 		var buttonsColors:Array<FlxColor> = [];
 		var data:Dynamic;
 		if (ClientPrefs.data.dynamicColors)
@@ -204,7 +220,7 @@ class MobileControls extends FlxTypedSpriteGroup<FlxMobileInputManager>
 		buttonsColors.push(data.arrowRGB[1][0]);
 		buttonsColors.push(data.arrowRGB[2][0]);
 		buttonsColors.push(data.arrowRGB[3][0]);
-		if (mode == 3)
+		if (forcedControl == 3)
 		{
 			virtualPad.buttonLeft2.color = buttonsColors[0];
 			virtualPad.buttonDown2.color = buttonsColors[1];
@@ -228,7 +244,7 @@ class CurrentManager
 
 	public function new(control:MobileControls)
 	{
-		if (MobileControls.mode == 4)
+		if (MobileControls.forcedControl == 4)
 		{
 			target = control.hitbox;
 			// Use buttonNotes array instead of individual button fields

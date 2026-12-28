@@ -174,6 +174,23 @@ class ReflectionFunctions
 			}
 			return value;
 		});
+		funk.set("addToGroup", function(group:String, tag:String, index:Int = -1)
+		{
+			var obj:Dynamic = LuaUtils.getObjectDirectly(tag);
+			var groupOrArray:Dynamic = Reflect.getProperty(LuaUtils.getTargetInstance(), group);
+			if (obj == null || groupOrArray == null)
+			{
+				FunkinLua.luaTrace('addToGroup: "$tag" or "$group" doesn\'t exist!', false, false, FlxColor.RED);
+				return;
+			}
+
+			if (index >= 0)
+				groupOrArray.insert(index, obj);
+			else if (Std.isOfType(groupOrArray, Array))
+				groupOrArray.push(obj);
+			else
+				groupOrArray.add(obj);
+		});
 		funk.set("removeFromGroup", function(obj:String, index:Int, dontDestroy:Bool = false)
 		{
 			var groupOrArray:Dynamic = Reflect.getProperty(LuaUtils.getTargetInstance(), obj);

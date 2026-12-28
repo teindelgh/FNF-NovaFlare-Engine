@@ -46,10 +46,10 @@ class MusicBeatSubstate extends FlxSubState
 	public var virtualPad:FlxVirtualPad;
 	public var mobileControls:MobileControls;
 
-	public function addMobileControls(DefaultDrawTarget:Bool = true):Void
+	public function addMobileControls(DefaultDrawTarget:Bool = true, ?forceType:Int):Void
 	{
 		controls.isInSubstate = true;
-		mobileControls = new MobileControls();
+		mobileControls = new MobileControls(forceType);
 
 		var stage = Lib.current.stage;
 		var scale:Float = 0;

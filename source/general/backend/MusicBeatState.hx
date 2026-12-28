@@ -59,10 +59,10 @@ class MusicBeatState extends FlxUIState
 			remove(virtualPad);
 	}
 
-	public function addMobileControls(DefaultDrawTarget:Bool = true):Void
+	public function addMobileControls(DefaultDrawTarget:Bool = true, ?forceType:Int):Void
 	{
 		controls.isInSubstate = false;
-		mobileControls = new MobileControls();
+		mobileControls = new MobileControls(forceType);
 
 		var stage = Lib.current.stage;
 

@@ -991,6 +991,15 @@ class FunkinLua
 					game.boyfriendGroup.y = value;
 			}
 		});
+		set("setCameraScroll", function(x:Float, y:Float) FlxG.camera.scroll.set(x - FlxG.width / 2, y - FlxG.height / 2));
+		set("addCameraScroll", function(?x:Float = 0, ?y:Float = 0) FlxG.camera.scroll.add(x, y));
+		set("setCameraFollowPoint", function(x:Float, y:Float) game.camFollow.setPosition(x, y));
+		set("addCameraFollowPoint", function(?x:Float = 0, ?y:Float = 0)
+		{
+			game.camFollow.x += x;
+			game.camFollow.y += y;
+		});
+		set("updateScoreText", function() game.scoreTxtUpdate());
 		set("cameraSetTarget", function(target:String)
 		{
 			var isDad:Bool = false;

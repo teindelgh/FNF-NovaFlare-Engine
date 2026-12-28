@@ -201,7 +201,7 @@ class EditorPlayState extends MusicBeatSubstate
 		addVirtualPadCamera(false);
 		#end
 
-		addMobileControls(false);
+		addMobileControls(false, mobile.objects.MobileControls.gameplayType());
 		mobileControls.visible = true;
 
 		RecalculateRating();

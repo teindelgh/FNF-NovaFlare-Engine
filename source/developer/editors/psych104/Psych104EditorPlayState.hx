@@ -144,7 +144,7 @@ class Psych104EditorPlayState extends MusicBeatSubstate
 		add(tipText);
 		FlxG.mouse.visible = false;
 		
-		addMobileControls();
+		addMobileControls(true, mobile.objects.MobileControls.gameplayType());
 		mobileControls.instance.visible = true;
 		mobileControls.onButtonDown.add(onButtonPress);
 		mobileControls.onButtonUp.add(onButtonRelease);

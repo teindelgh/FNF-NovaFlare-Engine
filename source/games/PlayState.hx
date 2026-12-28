@@ -895,7 +895,7 @@ class PlayState extends MusicBeatState
 		#end
 		initializeSongHScripts();
 
-		addMobileControls(false);
+		addMobileControls(false, mobile.objects.MobileControls.gameplayType());
 
 		if (ClientPrefs.data.resultsScreen && !isStoryMode && !chartingMode)
 		{
@@ -4293,6 +4293,9 @@ class PlayState extends MusicBeatState
 		if (!generatedMusic || endingSong || char.stunned)
 			return;
 
+		if (callOnScripts('onKeyPressPre', [key]) == LuaUtils.Function_Stop)
+			return;
+
 		keyboardViewer.pressed(key);
 
 		// had to name it like this else it'd break older scripts lol
@@ -4495,6 +4498,9 @@ class PlayState extends MusicBeatState
 	{
 		if (ClientPrefs.data.playOpponent ? !cpuControlled_opponent : !cpuControlled && startedCountdown && !paused)
 		{
+			if (callOnScripts('onKeyReleasePre', [key]) == LuaUtils.Function_Stop)
+				return;
+
 			keyboardViewer.released(key);
 
 			var spr:StrumNote = ClientPrefs.data.playOpponent ? opponentStrums.members[key] : playerStrums.members[key];
