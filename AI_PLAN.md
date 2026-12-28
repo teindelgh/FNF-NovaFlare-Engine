@@ -169,7 +169,7 @@ screenshot of the current screen if you ask.
 - Mechanics written into another engine's compiled code must be ported one by one.
   Ask which ones matter.
 
-### Task 5: Play other engines' mods without switching. Status: IN PROGRESS
+### Task 5: Play other engines' mods without switching. Status: SKIPPED
 
 The user wants mods made for other engines to work inside regular NovaFlare,
 including PC-only mods where possible.
@@ -190,7 +190,7 @@ including PC-only mods where possible.
   Scripts use other APIs and are unlikely to convert. Windows .exe mods cannot
   run on Android without a port.
 
-### Task 6: Final review and connecting everything. Status: TODO
+### Task 6: Final review and connecting everything. Status: IN PROGRESS
 
 - Review the whole diff from `new-options` to `build2` as if someone else wrote
   it. Do not trust the handoff notes; check them.
