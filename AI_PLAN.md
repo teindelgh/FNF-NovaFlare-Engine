@@ -88,7 +88,7 @@ earlier temporary fix (and its debug text) has been reverted. Do not work on it.
 
 ## Tasks, in order
 
-### Task 1: Timing presets. Status: TODO
+### Task 1: Timing presets. Status: IN PROGRESS
 
 Add a preset option in Timings: Default, osu!mania lazer, osu!mania standard,
 Funky Friday.
