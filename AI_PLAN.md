@@ -128,7 +128,7 @@ https://github.com/ppy/osu/blob/master/osu.Game.Rulesets.Mania/Scoring/ManiaHitW
   +/-50 ms (unverified). Do not invent the rest. Ask the user for values, or
   label the preset "approximate".
 
-### Task 2: Redesign Freeplay. Status: TODO
+### Task 2: Redesign Freeplay. Status: IN PROGRESS
 
 - Songs sorted and grouped by mod name (`SongMetadata.folder`, or the mod's
   `pack.json` name).
