@@ -190,7 +190,7 @@ including PC-only mods where possible.
   Scripts use other APIs and are unlikely to convert. Windows .exe mods cannot
   run on Android without a port.
 
-### Task 6: Final review and connecting everything. Status: IN PROGRESS
+### Task 6: Final review and connecting everything. Status: DONE
 
 - Review the whole diff from `new-options` to `build2` as if someone else wrote
   it. Do not trust the handoff notes; check them.
@@ -341,3 +341,22 @@ Mods the user wanted: Sarvente's Mid-Fight Masses, Vs Aflac, Vs Zardy. Psych Eng
 **Phone checks:** with d-pad controls selected, play a 6 or 9 key song (hitbox
 should appear), then a 4 key song (d-pad as before); play a 1-3 key song; in a
 dodge mod, tap the Space button.
+
+### Task 6: Final review (DONE, no code changed)
+
+**How it was done:** a chat AI without GitHub access reviewed the
+`new-options...build2` diff and the `.hx` files in `source/`. The user makes the
+commits.
+
+**Checked by reading the code:** an osu! early press cannot count twice; replays
+record it and keep their preset; nothing else expects the old 167 ms miss value;
+text skipped by "Hide N/A" is not used elsewhere. A script confirmed that Bar,
+Diamond, Block and Ring have every animation `extrakeys.json` needs for 1 to 10
+keys.
+
+**Left as is:** the known limits (the user did not ask to change them). Going
+from another timing preset back to Default resets the window sliders, as Task 1
+asked.
+
+**Not checked:** QuickCheck result (the user checks it before MobileBuild), skin
+pictures, the other skins' XML files, MobileBuild, and anything on a phone.
