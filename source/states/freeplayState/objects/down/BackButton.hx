@@ -3,6 +3,7 @@ package states.freeplayState.objects.down;
 import flixel.input.keyboard.FlxKey;
 
 import states.mainMenuState.MainMenuState;
+import states.freeplayState.backend.FreeplayList;
 
 class BackButton extends FlxSpriteGroup {
     var pressRect:Rect;
@@ -27,7 +28,7 @@ class BackButton extends FlxSpriteGroup {
         disRect.color = normalColor;
         add(disRect);
 
-        text = new FlxText(0, 0, 0, Language.get('back', 'main'));
+        text = new FlxText(0, 0, 0, FreeplayList.sentenceCase(Language.get('back', 'main')));
         text.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), 24, 0xFFFFFFFF, CENTER, FlxTextBorderStyle.OUTLINE, 0xFFFFFFFF);
         text.borderStyle = NONE;
 		text.antialiasing = ClientPrefs.data.antialiasing;

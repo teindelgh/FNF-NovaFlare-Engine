@@ -899,13 +899,14 @@ class FreeplayState extends MusicBeatState
 		// Same fallback as the difficulty rows, so a real name always shows.
 		else if (hideNA && selectedRect._songCharter != null)
 			charter = selectedRect._songCharter[0];
-		detailSongName.text = selectedRect.songNameSt;
-		detailMusican.text = hideNA && FreeplayList.isMissing(selectedRect.songMusican) ? '' : selectedRect.songMusican;
+		detailSongName.text = FreeplayList.sentenceCase(selectedRect.songNameSt);
+		detailMusican.text = hideNA && FreeplayList.isMissing(selectedRect.songMusican)
+			? '' : FreeplayList.sentenceCase(selectedRect.songMusican);
 		detailPlayText.text = Std.string(Highscore.getPlayCount(selectedRect.songNameSt, difficulty));
 		detailBpmText.text = formatBpmText(song);
 		detailMapper.text = hideNA && FreeplayList.isMissing(charter)
 			? Language.getPhrase('rateLine', 'Rate {1}', [Std.string(diffCalc)])
-			: Language.getPhrase('mapperLine', 'Rate {1} mapped by {2}', [Std.string(diffCalc), charter]);
+			: Language.getPhrase('mapperLine', 'Rate {1} mapped by {2}', [Std.string(diffCalc), FreeplayList.sentenceCase(charter)]);
 		detailMapper.color = detailRate.getColorByValue(diffCalc / 10);
 		detailRate.setRate(diffCalc);
 
@@ -1133,7 +1134,7 @@ class FreeplayState extends MusicBeatState
 			|| detailMapper == null || detailRate == null) return;
 		final hideNA:Bool = ClientPrefs.data.hideNA;
 		detailPlayText.text = hideNA ? '' : 'N/A';
-		detailSongName.text = hideNA ? songGroup[selected].songNameSt : 'N/A';
+		detailSongName.text = hideNA ? FreeplayList.sentenceCase(songGroup[selected].songNameSt) : 'N/A';
 		detailMusican.text = hideNA ? '' : 'N/A';
 		detailBpmText.text = hideNA ? '' : 'N/A';
 		detailMapper.text = Language.get('noChartFound', 'freeplay');

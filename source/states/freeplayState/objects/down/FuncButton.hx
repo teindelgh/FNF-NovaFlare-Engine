@@ -1,5 +1,7 @@
 package states.freeplayState.objects.down;
 
+import states.freeplayState.backend.FreeplayList;
+
 class FuncButton extends FlxSpriteGroup {
 
     static public var filePath:String = 'function/';
@@ -47,7 +49,7 @@ class FuncButton extends FlxSpriteGroup {
         icon.y += rect.height / 4 - icon.height / 2 - 2;
         add(icon);
 
-        text = new FlxText(0, 0, 0, Language.get(name, 'freeplay'), Std.int(rect.height * 0.25));
+        text = new FlxText(0, 0, 0, FreeplayList.sentenceCase(Language.get(name, 'freeplay')), Std.int(rect.height * 0.25));
 		text.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), Std.int(rect.height * 0.25), 0xFFFFFFFF, CENTER, FlxTextBorderStyle.OUTLINE, 0xFFFFFFFF);
         text.borderStyle = NONE;
 		text.antialiasing = ClientPrefs.data.antialiasing;

@@ -112,7 +112,7 @@ class SongRect extends FlxSpriteGroup {
 		icon.updateHitbox();
 		add(icon);
 
-        songName = new FlxText(0, 0, 0, songNameSt, 20);
+        songName = new FlxText(0, 0, 0, FreeplayList.sentenceCase(songNameSt), 20);
 		songName.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), Std.int(selectShow.height * 0.3), 0xFFFFFFFF, LEFT, FlxTextBorderStyle.OUTLINE, 0xFFFFFFFF);
         songName.borderStyle = NONE;
 		songName.antialiasing = ClientPrefs.data.antialiasing;
@@ -128,7 +128,7 @@ class SongRect extends FlxSpriteGroup {
         }
         else
         {
-        musican = new FlxText(0, 0, 0, songMusican, 20);
+        musican = new FlxText(0, 0, 0, FreeplayList.sentenceCase(songMusican), 20);
 		musican.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), Std.int(selectShow.height * 0.2), 0xFFFFFFFF, LEFT, FlxTextBorderStyle.OUTLINE, 0xFFFFFFFF);
         musican.borderStyle = NONE;
 		musican.antialiasing = ClientPrefs.data.antialiasing;

@@ -57,7 +57,7 @@ class DiffRect extends FlxSpriteGroup {
         light.alpha = 0;
         add(light);
 
-        diffName = new FlxText(20 + 10, 0, 0, name, Std.int(fixHeight * 0.4));
+        diffName = new FlxText(20 + 10, 0, 0, FreeplayList.sentenceCase(name), Std.int(fixHeight * 0.4));
         diffName.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), Std.int(fixHeight * 0.4), FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, 0x00FFFFFF);
         diffName.borderSize = 0;
         diffName.x -= (diffName.width - diffName.textField.textWidth) / 2;
@@ -67,7 +67,7 @@ class DiffRect extends FlxSpriteGroup {
 
         if (!ClientPrefs.data.hideNA || !FreeplayList.isMissing(charter))
         {
-            charterName = new FlxText(20 + 10 + 10 + diffName.textField.textWidth, 0, 0, 'Charter: ' + charter, Std.int(fixHeight * 0.4));
+            charterName = new FlxText(20 + 10 + 10 + diffName.textField.textWidth, 0, 0, 'Charter: ' + FreeplayList.sentenceCase(charter), Std.int(fixHeight * 0.4));
             charterName.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), Std.int(fixHeight * 0.4), FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, 0x00393939);
             charterName.borderSize = 0;
             charterName.x -= (charterName.width - charterName.textField.textWidth) / 2;
