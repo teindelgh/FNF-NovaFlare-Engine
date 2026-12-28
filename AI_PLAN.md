@@ -334,6 +334,10 @@ same as the extra Space touch button, so either one triggers both.
 
 **Untested (never run on a phone):** all of the above.
 
+### Task 5: Play other engines' mods (SKIPPED)
+Skipped at the user's request. No code was changed; the only commit seen marked the task IN PROGRESS.
+Mods the user wanted: Sarvente's Mid-Fight Masses, Vs Aflac, Vs Zardy. Psych Engine versions exist; none were tested in NovaFlare.
+
 **Phone checks:** with d-pad controls selected, play a 6 or 9 key song (hitbox
 should appear), then a 4 key song (d-pad as before); play a 1-3 key song; in a
 dodge mod, tap the Space button.
