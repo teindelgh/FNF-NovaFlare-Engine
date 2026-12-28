@@ -33,6 +33,8 @@ file, and the next AI carries on from here. The last task reviews everything.
 | Arrow Height | Game UI > Arrows | Moves arrows toward the middle, upscroll and downscroll |
 | Hide Black Bars | Graphics > Screen | Full screen |
 | Screen Mode | Graphics > Screen | Fit, Stretch, Zoom, Balanced |
+| Timing Preset | Gameplay > Judgement | Default, osu!mania lazer, osu!mania standard, Funky Friday |
+| osu! OD | Gameplay > Judgement | 0-10, default 8, only used by the osu! presets |
 
 Main files: `source/games/backend/ArrowSettings.hx`,
 `source/games/objects/LaneUnderlay.hx`,
@@ -88,7 +90,7 @@ earlier temporary fix (and its debug text) has been reverted. Do not work on it.
 
 ## Tasks, in order
 
-### Task 1: Timing presets. Status: IN PROGRESS
+### Task 1: Timing presets. Status: DONE
 
 Add a preset option in Timings: Default, osu!mania lazer, osu!mania standard,
 Funky Friday.
@@ -207,4 +209,39 @@ including PC-only mods where possible.
 Each AI adds an entry: files changed, choices made, what was checked and how,
 what is untested, what the user must check on the phone.
 
-(none yet)
+### Task 1: Timing presets (DONE, QuickCheck green on 79d610cc)
+
+**Files:** new `source/games/backend/TimingRules.hx` (all windows and accuracy
+weights); `Rating.hx`, `Conductor.hx`, `Note.hx`, `PlayState.hx`,
+`JudgementCounter.hx`, both editor playtests, `Replay.hx`, `ResultsScreen.hx`,
+`GamePlayGroup.hx`, `ClientPrefs.hx`, `Gameplay.lang` in 4 languages.
+
+**Choices:**
+- The user chose to copy osu!'s miss rules: an early press between the 50 and
+  Miss windows is a miss (both osu! presets). Standard has no late 50, so a note
+  is lost after the 100 window. Lazer allows a late 50.
+- The user supplied Funky Friday's windows: Sick 0-50, Good 51-100, Ok 101-150,
+  Bad 151-200, Miss 201+ ms. Not official. No Marvelous. They gave no accuracy
+  weights, so it uses NovaFlare's: 100, 75, 50, 0%.
+- Funky Friday's Ok and Bad use the engine's `bad` and `shit` slots. Counters and
+  results say Ok and Bad, but the pop-up pictures still read "Bad" and "Shit".
+- Presets override windows while playing and leave the sliders alone. Switching
+  from a preset back to Default in Options resets safeFrames and the four windows
+  to the factory values.
+- Replays and results store the preset and OD. Older records count as Default.
+- Scores are saved together whatever the preset.
+
+**Checked:** QuickCheck; a throwaway Haxe test of `TimingRules` (197 checks, all
+passed); lazer numbers against `ManiaHitWindows.cs` in ppy/osu (commit fbbb469);
+stable numbers against that file and the osu! wiki.
+
+**Untested (never run on a phone):** all gameplay, the menu layout (the name
+"osu!mania standard" may be tight), results screen, replays, pixel stages,
+1-10 keys, touch controls.
+
+**Limits:** hold notes are judged on the press only. Chart editor playtest uses
+the windows and weights but has no early-press miss. Regular NovaFlare mode only.
+
+**Phone checks:** pick each preset and play a song; check the counter, results
+screen and a replay; on an osu! preset tap just too early and expect a miss; pick
+Default again and check the sliders read 15, 45, 90, 135 and 10.
