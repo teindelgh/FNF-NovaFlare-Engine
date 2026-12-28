@@ -520,13 +520,15 @@ class HScript implements ISharedScript {
 				case 'right':
 					return Controls.instance.NOTE_RIGHT_P;
 				default:
-					return Controls.instance.justPressed(name);
+					// Action names ("accept") first, then plain key names ("space"), as in Psych.
+					return Controls.instance.justPressed(name) || Reflect.getProperty(FlxG.keys.justPressed, name.toUpperCase()) == true;
 			}
 			return false;
 		});
 		set('keyboardPressed', function(name: String) {
 			// return Reflect.getProperty(FlxG.keys.pressed, name);
 
+			name = name.toLowerCase();
 			switch (name) {
 				case 'left':
 					return Controls.instance.NOTE_LEFT;
@@ -537,13 +539,15 @@ class HScript implements ISharedScript {
 				case 'right':
 					return Controls.instance.NOTE_RIGHT;
 				default:
-					return Controls.instance.pressed(name);
+					// Action names ("accept") first, then plain key names ("space"), as in Psych.
+					return Controls.instance.pressed(name) || Reflect.getProperty(FlxG.keys.pressed, name.toUpperCase()) == true;
 			}
 			return false;
 		});
 		set('keyboardReleased', function(name: String) {
 			// return Reflect.getProperty(FlxG.keys.justReleased, name);
 
+			name = name.toLowerCase();
 			switch (name) {
 				case 'left':
 					return Controls.instance.NOTE_LEFT_R;
@@ -554,7 +558,8 @@ class HScript implements ISharedScript {
 				case 'right':
 					return Controls.instance.NOTE_RIGHT_R;
 				default:
-					return Controls.instance.justReleased(name);
+					// Action names ("accept") first, then plain key names ("space"), as in Psych.
+					return Controls.instance.justReleased(name) || Reflect.getProperty(FlxG.keys.justReleased, name.toUpperCase()) == true;
 			}
 			return false;
 		});
