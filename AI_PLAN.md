@@ -281,11 +281,12 @@ come back; turn Hide N/A off and on in User Interface.
 
 ### Task 3: More note skins (code pushed, waiting for the user's OK on the pictures)
 
-**Files:** new `NOTE_assets-bar` and `NOTE_assets-diamond` (.png, .xml) in
+**Files:** new `NOTE_assets-bar`, `-diamond`, `-block` and `-ring` (.png, .xml) in
 `assets/shared/images/noteSkins/`; `list.txt`; Classic and Stepmania files
 renamed to lower case.
 
-**Choices:** Chip already is a circle skin, so only Bar and Diamond were added.
+**Choices:** Chip already is a circle skin. The user asked for more osu!mania
+style skins, so Block and Ring were added after Bar and Diamond.
 Original art, drawn in red/green/blue so Note RGB tints it per lane. The
 Classic/Stepmania bug was confirmed by reading `getNoteSkinPostfix`.
 
@@ -297,7 +298,7 @@ use the default pixel notes (as Classic and Stepmania do). Splashes are a
 separate setting and were not changed.
 
 **Phone checks:** Options > skin menu, pick Bar, Diamond, Classic and Stepmania;
-play with taps and holds, upscroll and downscroll, and a 6 or 9 key song.
+also pick Block and Ring; play with taps and holds, upscroll and downscroll, and a 6 or 9 key song.
 
 **Next AI:** if the user is happy with the pictures and QuickCheck is green, set
 Task 3 to DONE.
