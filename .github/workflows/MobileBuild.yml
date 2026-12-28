@@ -185,6 +185,8 @@ jobs:
           if-no-files-found: error
 
       - name: Clear old Android cache
+        # Tidy-up only. A refusal here must not mark a finished APK build as failed.
+        continue-on-error: true
         if: steps.android_cache.outputs.skip_cache == 'false'
         uses: actions/github-script@v9
         with:
