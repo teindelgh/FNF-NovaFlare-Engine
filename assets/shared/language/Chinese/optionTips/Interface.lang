@@ -14,3 +14,4 @@ resultsScreen => 在结尾歌曲处打开结算界面
 loadingScreen => 为 PlayState 添加预加载界面并更快地加载，如果遇到问题，请禁用它
 loadThreads => 电脑按物理核心数，手机减 3，至少 1 个线程
 useFlixelCoords => UI元素（按键区、视频播放等）使用Flixel舞台坐标。关闭后改用OpenFL屏幕坐标。
+hideNA => 在自由模式中隐藏缺失的作曲者和谱师信息

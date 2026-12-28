@@ -16,3 +16,4 @@ skip => pular
 playedTime => Tempo Jogado
 accurate => Precisão
 score => Pontuação
+rateLine => Rate {1}

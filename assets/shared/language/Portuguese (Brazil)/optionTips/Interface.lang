@@ -14,3 +14,4 @@ resultsScreen => Abrir tela de resultados ao final da música
 loadingScreen => Adicionar uma tela de carregamento para o estado de jogo
 loadThreads => Limite pelos núcleos físicos, menos 3 no celular, mínimo 1
 useFlixelCoords => Usa coordenadas de palco do Flixel para elementos de UI (hitbox, reprodução de vídeo). Quando desativado, usa coordenadas de tela do OpenFL.
+hideNA => Oculta compositores e charters sem nome no Freeplay

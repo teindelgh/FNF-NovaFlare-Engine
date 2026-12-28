@@ -25,6 +25,9 @@ class InterfaceGroup extends OptionCata
 		var option:Option = new Option(this, 'loadingScreen', BOOL);
 		addOption(option);
 
+		var option:Option = new Option(this, 'hideNA', BOOL);
+		addOption(option);
+
 		changeHeight(0); //初始化真正的height
 	}
 }

@@ -65,13 +65,16 @@ class DiffRect extends FlxSpriteGroup {
         diffName.active = false;
         add(diffName);
 
-        charterName = new FlxText(20 + 10 + 10 + diffName.textField.textWidth, 0, 0, 'Charter: ' + charter, Std.int(fixHeight * 0.4));
-        charterName.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), Std.int(fixHeight * 0.4), FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, 0x00393939);
-        charterName.borderSize = 0;
-        charterName.x -= (charterName.width - charterName.textField.textWidth) / 2;
-        charterName.antialiasing = ClientPrefs.data.antialiasing;
-        charterName.active = false;
-        add(charterName);
+        if (!ClientPrefs.data.hideNA || !FreeplayList.isMissing(charter))
+        {
+            charterName = new FlxText(20 + 10 + 10 + diffName.textField.textWidth, 0, 0, 'Charter: ' + charter, Std.int(fixHeight * 0.4));
+            charterName.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), Std.int(fixHeight * 0.4), FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, 0x00393939);
+            charterName.borderSize = 0;
+            charterName.x -= (charterName.width - charterName.textField.textWidth) / 2;
+            charterName.antialiasing = ClientPrefs.data.antialiasing;
+            charterName.active = false;
+            add(charterName);
+        }
 
         selectLight = new Rect(0, 0, w, h, r, r, 0xFFFFFF, 0);
         selectLight.antialiasing = ClientPrefs.data.antialiasing;

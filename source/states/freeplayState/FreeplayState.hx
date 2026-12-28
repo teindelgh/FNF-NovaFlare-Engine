@@ -890,16 +890,22 @@ class FreeplayState extends MusicBeatState
 			|| detailMapper == null || detailRate == null) return;
 		diffCalc = Math.floor(diffCalc * 100) / 100;
 		var selectedRect:SongRect = songGroup[selected];
+		final hideNA:Bool = ClientPrefs.data.hideNA;
 		var charter:String = 'N/A';
 		if (selectedRect._songCharter != null && difficulty >= 0
 			&& difficulty < selectedRect._songCharter.length
 			&& selectedRect._songCharter[difficulty] != null)
 			charter = selectedRect._songCharter[difficulty];
+		// Same fallback as the difficulty rows, so a real name always shows.
+		else if (hideNA && selectedRect._songCharter != null)
+			charter = selectedRect._songCharter[0];
 		detailSongName.text = selectedRect.songNameSt;
-		detailMusican.text = selectedRect.songMusican;
+		detailMusican.text = hideNA && FreeplayList.isMissing(selectedRect.songMusican) ? '' : selectedRect.songMusican;
 		detailPlayText.text = Std.string(Highscore.getPlayCount(selectedRect.songNameSt, difficulty));
 		detailBpmText.text = formatBpmText(song);
-		detailMapper.text = Language.getPhrase('mapperLine', 'Rate {1} mapped by {2}', [Std.string(diffCalc), charter]);
+		detailMapper.text = hideNA && FreeplayList.isMissing(charter)
+			? Language.getPhrase('rateLine', 'Rate {1}', [Std.string(diffCalc)])
+			: Language.getPhrase('mapperLine', 'Rate {1} mapped by {2}', [Std.string(diffCalc), charter]);
 		detailMapper.color = detailRate.getColorByValue(diffCalc / 10);
 		detailRate.setRate(diffCalc);
 
@@ -1125,10 +1131,11 @@ class FreeplayState extends MusicBeatState
 	function seedError(e:Dynamic, requestId:Int, selected:Int, difficulty:Int):Void {
 		if (!isDetailRequestCurrent(requestId, selected, difficulty)
 			|| detailMapper == null || detailRate == null) return;
-		detailPlayText.text = 'N/A';
-		detailSongName.text = 'N/A';
-		detailMusican.text = 'N/A';
-		detailBpmText.text = 'N/A';
+		final hideNA:Bool = ClientPrefs.data.hideNA;
+		detailPlayText.text = hideNA ? '' : 'N/A';
+		detailSongName.text = hideNA ? songGroup[selected].songNameSt : 'N/A';
+		detailMusican.text = hideNA ? '' : 'N/A';
+		detailBpmText.text = hideNA ? '' : 'N/A';
 		detailMapper.text = Language.get('noChartFound', 'freeplay');
 		noteData.chanegData(0);
 		normalNoteData.chanegData(0);

@@ -28,3 +28,4 @@ changer => changer
 editor => editor
 reset => reset
 random => random
+rateLine => Rate {1}

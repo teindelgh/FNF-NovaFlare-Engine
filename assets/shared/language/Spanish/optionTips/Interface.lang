@@ -12,3 +12,4 @@ resultsScreen => Abre la pantalla de resultados al terminar la canción.
 loadingScreen => Muestra una pantalla de carga al iniciar la partida.
 loadThreads => Límite de núcleos físicos, menos 3 en móvil, mínimo 1
 useFlixelCoords => Usa coordenadas de Flixel para elementos de la interfaz; si se desactiva, usa coordenadas de pantalla de OpenFL.
+hideNA => Oculta los compositores y charters sin nombre en Freeplay

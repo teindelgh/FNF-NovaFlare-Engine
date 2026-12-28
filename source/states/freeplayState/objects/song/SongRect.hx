@@ -119,6 +119,15 @@ class SongRect extends FlxSpriteGroup {
 		songName.x += bg.height / 2 - icon.height / 2 + icon.width * 1.1;
 		add(songName);
 
+        // With "Hide N/A" on, a missing composer leaves no line and the song name
+        // is centred. The text is not created at all: the row group's `visible`
+        // setter would show a hidden child again.
+        if (ClientPrefs.data.hideNA && FreeplayList.isMissing(songMusican))
+        {
+            songName.y += (fixHeight - songName.height) / 2;
+        }
+        else
+        {
         musican = new FlxText(0, 0, 0, songMusican, 20);
 		musican.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), Std.int(selectShow.height * 0.2), 0xFFFFFFFF, LEFT, FlxTextBorderStyle.OUTLINE, 0xFFFFFFFF);
         musican.borderStyle = NONE;
@@ -126,6 +135,7 @@ class SongRect extends FlxSpriteGroup {
 		musican.x += bg.height / 2 - icon.height / 2 + icon.width * 1.1;
 		musican.y += songName.textField.textHeight;
 		add(musican);
+        }
 
         selectLight = new Rect(0, 0, Std.int(selectShow.width + 50), Std.int(selectShow.height), fixHeight / 4, fixHeight / 4, 0xFFFFFF, 0);
         selectLight.antialiasing = ClientPrefs.data.antialiasing;
