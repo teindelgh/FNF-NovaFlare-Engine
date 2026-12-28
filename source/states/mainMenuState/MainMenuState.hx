@@ -69,7 +69,6 @@ class MainMenuState extends MusicBeatState
 	var selectedTween:Array<FlxTween> = [];
 	var cameraTween:Array<FlxTween> = [];
 	var logoTween:FlxTween;
-	var debugMenu:FlxText; // temporary, remove once the menu is confirmed fixed
 
 	var optionShit:Array<String> = [
 		'story_mode',
@@ -209,7 +208,6 @@ class MainMenuState extends MusicBeatState
 			menuItem.animation.addByPrefix('selected', optionShit[i] + " white", 24);
 			menuItem.animation.play('idle');
 			menuItem.ID = i;
-			menuItem.scrollFactor.set(0, 0);
 
 			menuItems.add(menuItem);
 			var scr:Float = (optionShit.length - 4) * 0.135;
@@ -254,11 +252,6 @@ class MainMenuState extends MusicBeatState
 		add(versionShit);
 		versionShit.antialiasing = ClientPrefs.data.antialiasing;
 		versionShit.cameras = [camHUD];
-
-		debugMenu = new FlxText(300, 4, 960, '', 16);
-		debugMenu.setFormat(null, 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		debugMenu.cameras = [camHUD];
-		add(debugMenu);
 
 		checkChoose();
 
@@ -440,11 +433,6 @@ class MainMenuState extends MusicBeatState
 			spr.centerOffsets();
 			spr.centerOrigin();
 		});
-
-		var first:FlxSprite = menuItems.members[0];
-		debugMenu.text = 'x=${first.x} off=${first.offset.x} add=${first.additionalX} gs=${first.graphicScale.x}\n'
-			+ 'fw=${first.frameWidth} sc=${first.scale.x} drawn=${first.getScreenBounds(null, camGame).x}\n'
-			+ 'cam x=${camGame.x} w=${camGame.width} scroll=${camGame.scroll.x} zoom=${camGame.zoom} game=${FlxG.width}';
 
 		super.update(elapsed);
 	}
