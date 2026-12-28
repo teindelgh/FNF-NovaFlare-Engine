@@ -17,3 +17,5 @@ playedTime => Tempo Jogado
 accurate => Precisão
 score => Pontuação
 rateLine => Rate {1}
+groupSongCount => {1} músicas
+looseMods => Pasta mods

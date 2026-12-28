@@ -29,3 +29,5 @@ editor => 编辑
 reset => 重置
 random => 随机
 rateLine => 谱面评分 {1}
+groupSongCount => {1} 首
+looseMods => Mods 文件夹

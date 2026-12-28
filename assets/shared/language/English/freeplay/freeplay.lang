@@ -29,3 +29,5 @@ editor => editor
 reset => reset
 random => random
 rateLine => Rate {1}
+groupSongCount => {1} songs
+looseMods => Mods folder

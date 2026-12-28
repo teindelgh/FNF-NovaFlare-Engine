@@ -185,7 +185,7 @@ class DiffRect extends FlxSpriteGroup {
         FreeplayState.curDifficulty = this.id;
         follow.diffFouceUpdate();
         FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
-        FreeplayState.instance.songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - FreeplayState.instance.getEffectiveId(FreeplayState.curSelected) * SongRect.fixHeight * FreeplayState.instance.rectInter - (FreeplayState.curDifficulty+1) * DiffRect.fixHeight * 1.05;
+        FreeplayState.instance.songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - FreeplayState.instance.getSongOffset(FreeplayState.curSelected) - (FreeplayState.curDifficulty+1) * DiffRect.fixHeight * 1.05;
     }
 
     ////////////////////////////////////////////////////////////////////////////////////

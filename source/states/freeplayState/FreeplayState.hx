@@ -64,6 +64,11 @@ class FreeplayState extends MusicBeatState
 	///////////////////////////////////////////////////////////////////////////////////////////////
 
 	var songsData:Array<SongMetadata> = [];
+	/** Mod name shown for each entry of `songsData`. */
+	var songModNames:Array<String> = [];
+	/** Vertical position of each row, counted from the top of the list. */
+	var songOffsets:Array<Float> = [];
+	var modHeaders:Array<ModHeader> = [];
 
 	public var songGroup:Array<SongRect> = [];
 	public var songsMove:MouseMove;
@@ -157,6 +162,8 @@ class FreeplayState extends MusicBeatState
 		Song.forceEngineVersion = null;
 
 		instance = this;
+		// Still points at a row of the previous visit until one is selected.
+		SongRect.openRect = null;
 		// The global star trail is implemented as a separate OpenFL display
 		// list.  On this shader-heavy page it made a 1000 Hz mouse allocate
 		// roughly 25 MB/s extra and reduced the measured frame rate to ~100.
@@ -202,6 +209,11 @@ class FreeplayState extends MusicBeatState
 				songsData.push(new SongMetadata(song[0], i, song[1], muscan, charter, colors));
 			}
 		}
+
+		sortSongsByMod();
+		// The list can be shorter than last time, e.g. after disabling a mod.
+		if (curSelected < 0 || curSelected >= songsData.length)
+			curSelected = 0;
 
 		Mods.loadTopMod();
 		
@@ -372,8 +384,13 @@ class FreeplayState extends MusicBeatState
 			rect.camera = camSongs;
 		}
 
+		createModHeaders();
+		rebuildSongLayout();
+
+		final listCenter:Float = FlxG.height * 0.5 - SongRect.fixHeight * 0.5;
+		final listLength:Float = songOffsets.length > 0 ? songOffsets[songOffsets.length - 1] : 0;
 		songsMove = new MouseMove(FreeplayState, 'songPosiData', 
-								[songPosiData - (songGroup.length + 1) * SongRect.fixHeight, FlxG.height * 0.5 - SongRect.fixHeight * 0.5],
+								[listCenter - listLength, listCenter],
 								[	
 									[FlxG.width * 0.6, FlxG.width], 
 									[0, FlxG.height]
@@ -573,7 +590,8 @@ class FreeplayState extends MusicBeatState
 				openSubState(new ResetScoreSubState(songsData[curSelected].songName, curDifficulty, songsData[curSelected].songCharacter, -1)); };
 			case 'random':
 				return function() { 
-				curSelected = FlxG.random.int(0, songGroup.length - 1); 
+				if (getVisibleSongCount() == 0) return;
+				curSelected = getVisibleSongId(FlxG.random.int(0, getVisibleSongCount() - 1)); 
 				changeSelection(); 
 				songGroup[curSelected].changeSelectAll();
 			};
@@ -590,17 +608,98 @@ class FreeplayState extends MusicBeatState
 		if (songsMove != null) songsMove.forceUpdateEvent = true;
 	}
 
+	/** Orders the list by mod name; each mod keeps its own week order. */
+	function sortSongsByMod():Void {
+		var namesByFolder:Map<String, String> = [];
+		var names:Array<String> = [];
+		var folders:Array<String> = [];
+		for (data in songsData) {
+			var name:String = namesByFolder.get(data.folder);
+			if (name == null) {
+				name = getModDisplayName(data.folder);
+				namesByFolder.set(data.folder, name);
+			}
+			names.push(name);
+			folders.push(data.folder);
+		}
+
+		final order = FreeplayList.groupOrder(names, folders);
+		songsData = [for (i in order) songsData[i]];
+		songModNames = [for (i in order) names[i]];
+	}
+
+	function getModDisplayName(folder:String):String {
+		if (folder == '') return "Friday Night Funkin'";
+		// Weeks placed directly in mods/ get a slash as their folder.
+		if (StringTools.replace(folder, '/', '') == '') return Language.getPhrase('looseMods', 'Mods folder');
+
+		var name:String = folder;
+		try {
+			var pack:Dynamic = Mods.getPack(folder);
+			if (pack != null && Std.isOfType(pack.name, String)) {
+				var packName:String = StringTools.trim(pack.name);
+				// "Name" is the untouched text of the mod template.
+				if (packName != '' && packName != 'Name') name = packName;
+			}
+		} catch (e:Dynamic) {
+			trace('FREEPLAY: unreadable pack.json in $folder because $e');
+		}
+		return FreeplayList.sentenceCase(name);
+	}
+
+	function createModHeaders():Void {
+		var lastFolder:String = null;
+		for (i in 0...songsData.length) {
+			final data = songsData[i];
+			if (data.folder == lastFolder) continue;
+			lastFolder = data.folder;
+			final color = data.color;
+			var header = new ModHeader(data.folder, songModNames[i],
+				FlxColor.fromRGB(Std.int(color[0]), Std.int(color[1]), Std.int(color[2])));
+			header.visible = false;
+			add(header);
+			header.camera = camSongs;
+			modHeaders.push(header);
+		}
+	}
+
+	/** Recalculates row positions and headers for the shown songs. */
+	function rebuildSongLayout():Void {
+		final folders:Array<String> = [for (data in songsData) data.folder];
+		final shown:Array<Bool> = [for (song in songGroup) !isSearchActive || song.searchMatch];
+		songOffsets = FreeplayList.rowOffsets(folders, shown, SongRect.fixHeight * rectInter, ModHeader.space);
+
+		for (header in modHeaders) {
+			var first:Int = -1;
+			var count:Int = 0;
+			for (i in 0...songGroup.length) {
+				if (!shown[i] || folders[i] != header.folder) continue;
+				if (first < 0) first = i;
+				count++;
+			}
+			header.firstSong = first;
+			if (first < 0) header.visible = false;
+			else header.setCount(count);
+		}
+	}
+
+	public function getSongOffset(id:Int):Float {
+		return id >= 0 && id < songOffsets.length ? songOffsets[id] : 0;
+	}
+
 	public function songMoveEvent(){
 		if (songGroup.length <= 0) return;
 		final decay = Math.exp(-songsMove.saveElapsed * songsMove.lerpSmooth);
-		final rowSpacing = SongRect.fixHeight * rectInter;
 		var settling = false;
 		for (song in songGroup) {
-			settling = song.moveY(songPosiData + getEffectiveId(song.id) * rowSpacing, decay) || settling;
+			settling = song.moveY(songPosiData + getSongOffset(song.id), decay) || settling;
 			if (updateSongVisibility(song)) {
 				settling = song.calcX(decay) || settling;
 			}
 		}
+		for (header in modHeaders)
+			if (header.firstSong >= 0)
+				header.follow(songGroup[header.firstSong].realY);
 		songsMove.forceUpdateEvent = settling;
 	}
 
@@ -683,7 +782,7 @@ class FreeplayState extends MusicBeatState
 							curSelected = newCurSelected;
 							FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
 							changeSelection();
-							songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - getEffectiveId(curSelected) * SongRect.fixHeight * rectInter - (curDifficulty+1) * DiffRect.fixHeight * 1.05;
+							songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - getSongOffset(curSelected) - (curDifficulty+1) * DiffRect.fixHeight * 1.05;
 						} else {
 							curDifficulty = -1;
 							songGroup[curSelected].diffFouceUpdate();
@@ -694,8 +793,8 @@ class FreeplayState extends MusicBeatState
 							curDifficulty--;
 							songGroup[curSelected].diffFouceUpdate();
 							FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
-							if (curDifficulty >= 0) songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - getEffectiveId(curSelected) * SongRect.fixHeight * rectInter - (curDifficulty+1) * DiffRect.fixHeight * 1.05;
-							else songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - getEffectiveId(curSelected) * SongRect.fixHeight * rectInter;
+							if (curDifficulty >= 0) songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - getSongOffset(curSelected) - (curDifficulty+1) * DiffRect.fixHeight * 1.05;
+							else songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - getSongOffset(curSelected);
 						} else {
 							curDifficulty = -1;
 							songGroup[curSelected].diffFouceUpdate();
@@ -713,7 +812,7 @@ class FreeplayState extends MusicBeatState
 							curDifficulty++;
 							songGroup[curSelected].diffFouceUpdate();
 							FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
-							songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - getEffectiveId(curSelected) * SongRect.fixHeight * rectInter - (curDifficulty+1) * DiffRect.fixHeight * 1.05;
+							songsMove.tweenData = FlxG.height * 0.5 - SongRect.fixHeight * 0.5 - getSongOffset(curSelected) - (curDifficulty+1) * DiffRect.fixHeight * 1.05;
 						} else {
 							curDifficulty = -1;
 							songGroup[curSelected].diffFouceUpdate();
@@ -1454,8 +1553,10 @@ class FreeplayState extends MusicBeatState
 		final center = (FlxG.height - SongRect.fixHeight) * 0.5;
 		final count = getVisibleSongCount();
 		final extraHeight = count > 0 ? expandedSongHeight() : 0;
-		songsMove.moveLimit[0] = center - Math.max(0, count - 1) * SongRect.fixHeight * rectInter - extraHeight;
-		songsMove.moveLimit[1] = center;
+		final first = count > 0 ? getSongOffset(getVisibleSongId(0)) : 0;
+		final last = count > 0 ? getSongOffset(getVisibleSongId(count - 1)) : 0;
+		songsMove.moveLimit[0] = center - last - extraHeight;
+		songsMove.moveLimit[1] = center - first;
 	}
 
 	inline function expandedSongHeight():Float
@@ -1471,7 +1572,7 @@ class FreeplayState extends MusicBeatState
 
 		final selected = isSearchActive && !songGroup[curSelected].searchMatch ? SongRect.openRect.id : curSelected;
 		final center = (FlxG.height - SongRect.fixHeight) * 0.5;
-		var destination = center - getEffectiveId(selected) * SongRect.fixHeight * rectInter;
+		var destination = center - getSongOffset(selected);
 		if (selected > SongRect.openRect.id)
 			destination -= expandedSongHeight();
 		else if (includeDifficulty && selected == SongRect.openRect.id && curDifficulty >= 0)
@@ -1724,6 +1825,7 @@ class FreeplayState extends MusicBeatState
 			}
 			searchCountText.text = Language.getPhrase('chartsFound', '{1} charts', [songGroup.length]);
 			searchCountText.visible = true;
+			rebuildSongLayout();
 			scrollSelectedSong(true);
 			return;
 		}
@@ -1736,7 +1838,11 @@ class FreeplayState extends MusicBeatState
 		for (song in songGroup)
 		{
 			var match:Bool = song.songNameSt.toLowerCase().indexOf(lowerText) >= 0
-				|| song.songMusican.toLowerCase().indexOf(lowerText) >= 0;
+				|| songModNames[song.id].toLowerCase().indexOf(lowerText) >= 0
+				|| songsData[song.id].folder.toLowerCase().indexOf(lowerText) >= 0
+				// A hidden "N/A" composer must not produce matches.
+				|| (!(ClientPrefs.data.hideNA && FreeplayList.isMissing(song.songMusican))
+					&& song.songMusican.toLowerCase().indexOf(lowerText) >= 0);
 			song.searchMatch = match;
 			searchEffectiveIds[song.id] = searchMatches.length;
 			if (!match) continue;
@@ -1749,6 +1855,7 @@ class FreeplayState extends MusicBeatState
 		searchCountText.visible = true;
 
 		noMatchText.visible = (searchMatches.length == 0);
+		rebuildSongLayout();
 
 		if (!openStillMatches && searchMatches.length > 0)
 		{
