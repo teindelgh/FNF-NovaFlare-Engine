@@ -63,8 +63,9 @@ settings apply only to the regular NovaFlare mode.
    animations, menu categories and wording.
 7. Commit in small steps with clear messages. Do not reformat or "clean up" code
    outside your task. Do not add debug text to the screen.
-8. After pushing code, wait for the **QuickCheck** action on `build2` to pass.
-   It type-checks without building the APK. Fix it until it is green. If you
+8. After pushing code, wait for the **QuickCheck** action on `build2` to pass
+   (about 10 minutes). It type-checks without building the APK; it was tested to
+   fail on a deliberate type error. Fix it until it is green. If you
    cannot see Actions results, ask the user to check the Actions tab.
 9. Before finishing, review your own diff line by line, looking for: upscroll
    and downscroll, hold notes, pixel stages, touch controls, all four screen
