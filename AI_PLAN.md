@@ -281,6 +281,9 @@ come back; turn Hide N/A off and on in User Interface.
 
 ### Task 3: More note skins (code pushed, waiting for the user's OK on the pictures)
 
+Also added later, same way: original `NOTE_assets-block` and `NOTE_assets-ring`
+(osu!mania style, the user asked for more). Include them in the phone checks.
+
 **Files:** new `NOTE_assets-bar`, `-diamond`, `-block` and `-ring` (.png, .xml) in
 `assets/shared/images/noteSkins/`; `list.txt`; Classic and Stepmania files
 renamed to lower case.
