@@ -48,6 +48,7 @@ import games.objects.Note.EventNote;
 import games.objects.StrumNote.KeybindShowcase;
 import games.objects.StrumNote.StrumBoundaries;
 
+import games.backend.TimingRules;
 import games.backend.Highscore;
 import games.backend.StageData;
 import games.backend.WeekData;
@@ -396,6 +397,11 @@ class PlayState extends MusicBeatState
 		hscriptArray = hscriptGrp.scriptMembers;
 
 		PauseSubState.songName = null; // Reset to default
+
+		// A replay is judged with the preset it was recorded with.
+		TimingRules.active = replayMode ? TimingRules.fromRecord(states.freeplayState.objects.replay.ReplayRect.loadStateRecord(Replay.preparedPath)) : TimingRules.fromSettings();
+		ratingsData = Rating.loadDefault(TimingRules.active);
+
 		playbackRate = ClientPrefs.getGameplaySetting('songspeed');
 
 		if (SONG.mania != 3)
@@ -985,7 +991,7 @@ class PlayState extends MusicBeatState
 		}
         playbackRate = value;
         FlxG.animationTimeScale = value;
-        Conductor.safeZoneOffset = (ClientPrefs.data.safeFrames / 60) * 1000 * value;
+        Conductor.setHitZones(value);
 		setOnSongScripts('playbackRate', playbackRate, false);
         if (timing != null) timing.setPrimaryRate(playbackRate);
         #else
@@ -1558,7 +1564,7 @@ class PlayState extends MusicBeatState
 		var goods:Int = ratingsData[1].hits;
 		var bads:Int = ratingsData[2].hits;
 		var shits:Int = ratingsData[3].hits;
-		var marvelous:Int = ClientPrefs.data.marvelousRating ? ratingsData[4].hits : 0;
+		var marvelous:Int = TimingRules.active.marvelous && ratingsData.length > 4 ? ratingsData[4].hits : 0;
 
 		ratingFC = "";
 		if (songMisses == 0)
@@ -2816,7 +2822,7 @@ class PlayState extends MusicBeatState
 									if (!ClientPrefs.data.playOpponent)
 									{
 										var canBeHitAt:Bool = replayMode ? (daNote.strumTime > songPosForNotes - (Conductor.safeZoneOffset * daNote.lateHitMult)
-											&& daNote.strumTime < songPosForNotes + (Conductor.safeZoneOffset * daNote.earlyHitMult)) : daNote.canBeHit;
+											&& daNote.strumTime < songPosForNotes + (Conductor.earlyZoneOffset * daNote.earlyHitMult)) : daNote.canBeHit;
 										if (cpuControlled && !daNote.blockHit && canBeHitAt && (daNote.isSustainNote || daNote.strumTime <= songPosForNotes))
 											goodNoteHit(daNote);
 									}
@@ -2836,15 +2842,17 @@ class PlayState extends MusicBeatState
 									else
 									{
 										var canBeHitAt:Bool = replayMode ? (daNote.strumTime > songPosForNotes - (Conductor.safeZoneOffset * daNote.lateHitMult)
-											&& daNote.strumTime < songPosForNotes + (Conductor.safeZoneOffset * daNote.earlyHitMult)) : daNote.canBeHit;
+											&& daNote.strumTime < songPosForNotes + (Conductor.earlyZoneOffset * daNote.earlyHitMult)) : daNote.canBeHit;
 										if (cpuControlled_opponent && !daNote.blockHit && canBeHitAt && (daNote.isSustainNote || daNote.strumTime <= songPosForNotes))
 											opponentNoteHitForOpponent(daNote);
 									}
 								}
 								if (daNote.isSustainNote && strum.sustainReduce) daNote.clipToStrumNote(strum);
-								if (songPosForNotes - daNote.strumTime > noteKillOffset * 1.5)
+								// A preset's late window can outlast the usual miss time at high scroll speeds.
+								var missAfter:Float = TimingRules.active.preset == TimingRules.DEFAULT ? noteKillOffset : Math.max(noteKillOffset, Conductor.safeZoneOffset);
+								if (songPosForNotes - daNote.strumTime > missAfter * 1.5)
 									invalidateNote(daNote);
-								else if (songPosForNotes - daNote.strumTime > noteKillOffset)
+								else if (songPosForNotes - daNote.strumTime > missAfter)
 								{
 									var tooLateAt:Bool = daNote.strumTime < songPosForNotes - Conductor.safeZoneOffset && !daNote.wasGoodHit;
 									if (((!daNote.mustPress && !cpuControlled_opponent && ClientPrefs.data.playOpponent) || (daNote.mustPress && !cpuControlled && !ClientPrefs.data.playOpponent))
@@ -4301,7 +4309,7 @@ class PlayState extends MusicBeatState
 			{
 				var tooLateAt:Bool = n.strumTime < inputSongPos - Conductor.safeZoneOffset && !n.wasGoodHit;
 				var canBeHitAt:Bool = (n.strumTime > inputSongPos - (Conductor.safeZoneOffset * n.lateHitMult)
-					&& n.strumTime < inputSongPos + (Conductor.safeZoneOffset * n.earlyHitMult));
+					&& n.strumTime < inputSongPos + (Conductor.earlyZoneOffset * n.earlyHitMult));
 				var canHit:Bool = !strumsBlocked[n.noteData]
 					&& ((n.mustPress && !ClientPrefs.data.playOpponent) || (!n.mustPress && ClientPrefs.data.playOpponent))
 					&& canBeHitAt
@@ -4376,7 +4384,7 @@ class PlayState extends MusicBeatState
 				{
 					var tooLateAt2:Bool = n2.strumTime < inputSongPos - Conductor.safeZoneOffset && !n2.wasGoodHit;
 					var canBeHitAt2:Bool = (n2.strumTime > inputSongPos - (Conductor.safeZoneOffset * n2.lateHitMult)
-						&& n2.strumTime < inputSongPos + (Conductor.safeZoneOffset * n2.earlyHitMult));
+						&& n2.strumTime < inputSongPos + (Conductor.earlyZoneOffset * n2.earlyHitMult));
 					var canHit2:Bool = !strumsBlocked[n2.noteData]
 						&& ((n2.mustPress && !ClientPrefs.data.playOpponent) || (!n2.mustPress && ClientPrefs.data.playOpponent))
 						&& canBeHitAt2
@@ -4408,7 +4416,9 @@ class PlayState extends MusicBeatState
 				}
 			}
 
-			if (shouldMiss && !char.stunned)
+			var earlyMiss:Bool = holdNote == null && missEarlyPress(key, inputSongPos);
+
+			if (!earlyMiss && shouldMiss && !char.stunned)
 			{
 				callOnScripts('onGhostTap', [key]);
 				noteMissPress(key);
@@ -4427,6 +4437,45 @@ class PlayState extends MusicBeatState
 			spr.resetAnim = 0;
 		}
 		callOnScripts('onKeyPress', [key]);
+	}
+
+	// osu! presets: pressing just before a note can be hit uses it up as a miss.
+	private function missEarlyPress(key:Int, inputSongPos:Float):Bool
+	{
+		if (TimingRules.active.missZone <= 0)
+			return false;
+
+		var earliest:Float = inputSongPos + Conductor.earlyZoneOffset;
+		var latest:Float = inputSongPos + TimingRules.active.missZone * playbackRate;
+		var target:Note = null;
+		var targetIndex:Int = -1;
+		for (i in 0...notes.length)
+		{
+			var n:Note = notes.members[i];
+			if (n != null && n.exists && n.alive && n.noteData == key && n.mustPress != ClientPrefs.data.playOpponent
+				&& !n.isSustainNote && !n.wasGoodHit && !n.missed && !n.blockHit && !n.ignoreNote && !n.hitCausesMiss
+				&& n.strumTime >= earliest && n.strumTime <= latest && (target == null || n.strumTime < target.strumTime))
+			{
+				target = n;
+				targetIndex = i;
+			}
+		}
+		if (target == null)
+			return false;
+
+		// Don't invent a miss in a replay whose recording shows the note was hit.
+		if (replayMode && @:privateAccess replayExam.hasJudgments)
+		{
+			var recorded = @:privateAccess replayExam.getRecordedJudgment(target.strumTime, target.noteData);
+			if (recorded == null || recorded.rating != 'miss')
+				return false;
+		}
+
+		noteMiss(target, targetIndex);
+		target.blockHit = true;
+		target.multAlpha = 0.3;
+		target.alpha = 0.3;
+		return true;
 	}
 
 	public static function sortHitNotes(a:Note, b:Note):Int
@@ -4503,7 +4552,7 @@ class PlayState extends MusicBeatState
 					{
 						var tooLateAt:Bool = daNote.strumTime < inputSongPos - Conductor.safeZoneOffset && !daNote.wasGoodHit;
 						var canBeHitAt:Bool = (daNote.strumTime > inputSongPos - (Conductor.safeZoneOffset * daNote.lateHitMult)
-							&& daNote.strumTime < inputSongPos + (Conductor.safeZoneOffset * daNote.earlyHitMult));
+							&& daNote.strumTime < inputSongPos + (Conductor.earlyZoneOffset * daNote.earlyHitMult));
 						if (strumsBlocked[daNote.noteData] != true
 							&& daNote.isSustainNote
 							&& _hold[daNote.noteData]
@@ -4595,7 +4644,7 @@ class PlayState extends MusicBeatState
 					{
 						var tooLateAt:Bool = daNote.strumTime < inputSongPos - Conductor.safeZoneOffset && !daNote.wasGoodHit;
 						var canBeHitAt:Bool = (daNote.strumTime > inputSongPos - (Conductor.safeZoneOffset * daNote.lateHitMult)
-							&& daNote.strumTime < inputSongPos + (Conductor.safeZoneOffset * daNote.earlyHitMult));
+							&& daNote.strumTime < inputSongPos + (Conductor.earlyZoneOffset * daNote.earlyHitMult));
 						if (strumsBlocked[daNote.noteData] != true
 							&& daNote.isSustainNote
 							&& _hold[daNote.noteData]
@@ -4755,7 +4804,7 @@ class PlayState extends MusicBeatState
 					}
 			}
 
-			NoteMs.push(167);
+			NoteMs.push(TimingRules.active.missMarker);
 			NoteTime.push(note.strumTime); // it will work better for ResultsScreen
 		}
 		if (note != null)
@@ -4776,7 +4825,7 @@ class PlayState extends MusicBeatState
 
 		if (note != null && !note.isSustainNote)
 		{
-			NoteMs.push(167);
+			NoteMs.push(TimingRules.active.missMarker);
 			NoteTime.push(note.strumTime);
 		}
 

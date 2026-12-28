@@ -118,7 +118,9 @@ class EditorPlayState extends MusicBeatSubstate
 		this.playbackRate = playbackRate;
 		this.startPos = Conductor.songPosition;
 
-		Conductor.safeZoneOffset = (ClientPrefs.data.safeFrames / 60) * 1000 * playbackRate;
+		games.backend.TimingRules.active = games.backend.TimingRules.fromSettings();
+		ratingsData = Rating.loadDefault(games.backend.TimingRules.active);
+		Conductor.setHitZones(playbackRate);
 		Conductor.songPosition -= startOffset;
 		startOffset = Conductor.crochet;
 		timerToStart = startOffset;
@@ -271,7 +273,7 @@ class EditorPlayState extends MusicBeatSubstate
 					daNote.clipToStrumNote(strum);
 
 				// Kill extremely late notes and cause misses
-				if (Conductor.songPosition - daNote.strumTime > noteKillOffset)
+				if (Conductor.songPosition - daNote.strumTime > (games.backend.TimingRules.active.preset == games.backend.TimingRules.DEFAULT ? noteKillOffset : Math.max(noteKillOffset, Conductor.safeZoneOffset)))
 				{
 					if (daNote.mustPress && !daNote.ignoreNote && (daNote.tooLate || !daNote.wasGoodHit))
 						noteMiss(daNote);
@@ -831,7 +833,7 @@ class EditorPlayState extends MusicBeatSubstate
 			{
 				var tooLateAt:Bool = n.strumTime < inputSongPos - Conductor.safeZoneOffset && !n.wasGoodHit;
 				var canBeHitAt:Bool = (n.strumTime > inputSongPos - (Conductor.safeZoneOffset * n.lateHitMult)
-					&& n.strumTime < inputSongPos + (Conductor.safeZoneOffset * n.earlyHitMult));
+					&& n.strumTime < inputSongPos + (Conductor.earlyZoneOffset * n.earlyHitMult));
 				var canHit:Bool = !strumsBlocked[n.noteData]
 					&& n.mustPress
 					&& canBeHitAt
@@ -901,7 +903,7 @@ class EditorPlayState extends MusicBeatSubstate
 				{
 					var tooLateAt2:Bool = n2.strumTime < inputSongPos - Conductor.safeZoneOffset && !n2.wasGoodHit;
 					var canBeHitAt2:Bool = (n2.strumTime > inputSongPos - (Conductor.safeZoneOffset * n2.lateHitMult)
-						&& n2.strumTime < inputSongPos + (Conductor.safeZoneOffset * n2.earlyHitMult));
+						&& n2.strumTime < inputSongPos + (Conductor.earlyZoneOffset * n2.earlyHitMult));
 					var canHit2:Bool = !strumsBlocked[n2.noteData]
 						&& n2.mustPress
 						&& canBeHitAt2
@@ -987,7 +989,7 @@ class EditorPlayState extends MusicBeatSubstate
 					var inputSongPos:Float = Conductor.songPosition;
 					var tooLateAt:Bool = daNote.strumTime < inputSongPos - Conductor.safeZoneOffset && !daNote.wasGoodHit;
 					var canBeHitAt:Bool = (daNote.strumTime > inputSongPos - (Conductor.safeZoneOffset * daNote.lateHitMult)
-						&& daNote.strumTime < inputSongPos + (Conductor.safeZoneOffset * daNote.earlyHitMult));
+						&& daNote.strumTime < inputSongPos + (Conductor.earlyZoneOffset * daNote.earlyHitMult));
 					if (strumsBlocked[daNote.noteData] != true
 						&& daNote.isSustainNote
 						&& _hold[daNote.noteData]

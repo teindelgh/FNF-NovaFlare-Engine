@@ -6,7 +6,7 @@
 class JudgementCounter extends FlxSpriteGroup
 {
 	var game = PlayState.instance;
-	var isExtend:Bool = ClientPrefs.data.marvelousRating;
+	var isExtend:Bool = games.backend.TimingRules.active.marvelous;
 
 	public var mainTeam:Array<FlxText> = [];
 	public var judgeTeam:Array<FlxText> = [];
@@ -15,7 +15,8 @@ class JudgementCounter extends FlxSpriteGroup
 	{
 		super(x, y);
 
-		var judgeName:Array<String> = ['Sicks', 'Goods', 'Bads', 'Shits'];
+		var timing = games.backend.TimingRules.active;
+		var judgeName:Array<String> = ['Sicks', 'Goods', timing.label('bad') + 's', timing.label('shit') + 's'];
 		if (isExtend)
 			judgeName.unshift('Marvelous');
 

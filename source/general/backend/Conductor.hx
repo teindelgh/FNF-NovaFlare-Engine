@@ -23,6 +23,19 @@ class Conductor
 
 	// public static var safeFrames:Int = 10;
 	public static var safeZoneOffset:Float = 0; // is calculated in create(), is safeFrames in milliseconds
+	// How early a note can be hit. Same as safeZoneOffset unless a timing preset says otherwise.
+	public static var earlyZoneExtra:Float = 0;
+	public static var earlyZoneOffset(get, never):Float;
+
+	static function get_earlyZoneOffset():Float
+		return safeZoneOffset + earlyZoneExtra;
+
+	public static function setHitZones(rate:Float):Void
+	{
+		var rules = games.backend.TimingRules.active;
+		safeZoneOffset = rules.lateZone * rate;
+		earlyZoneExtra = (rules.earlyZone - rules.lateZone) * rate;
+	}
 
 	public static var bpmChangeMap:Array<BPMChangeEvent> = [];
 
@@ -30,10 +43,11 @@ class Conductor
 	{
 		var data:Array<Rating> = arr;
 
-		if (ClientPrefs.data.marvelousRating && diff <= data[4].hitWindow)
+		var marvelous:Bool = games.backend.TimingRules.active.marvelous && data.length > 4;
+		if (marvelous && diff <= data[4].hitWindow)
 			return data[4]; // is marvelous check
 
-		var dataFix:Int = ClientPrefs.data.marvelousRating ? 2 : 1;
+		var dataFix:Int = marvelous ? 2 : 1;
 		for (i in 0...data.length - dataFix) // skips last window (Shit also and marvelous)
 			if (diff <= data[i].hitWindow)
 				return data[i];

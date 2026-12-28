@@ -615,7 +615,7 @@ class Note extends FlxSprite
 			if (!ClientPrefs.data.playOpponent)
 			{
 				canBeHit = (strumTime > Conductor.songPosition - (Conductor.safeZoneOffset * lateHitMult)
-					&& strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * earlyHitMult));
+					&& strumTime < Conductor.songPosition + (Conductor.earlyZoneOffset * earlyHitMult));
 
 				if (strumTime < Conductor.songPosition - Conductor.safeZoneOffset && !wasGoodHit)
 					tooLate = true;
@@ -624,7 +624,7 @@ class Note extends FlxSprite
 			{
 				canBeHit = false;
 
-				if (strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * earlyHitMult))
+				if (strumTime < Conductor.songPosition + (Conductor.earlyZoneOffset * earlyHitMult))
 				{
 					if ((isSustainNote && prevNote.wasGoodHit) || strumTime <= Conductor.songPosition)
 						wasGoodHit = true;
@@ -636,7 +636,7 @@ class Note extends FlxSprite
 			if (ClientPrefs.data.playOpponent)
 			{
 				canBeHit = (strumTime > Conductor.songPosition - (Conductor.safeZoneOffset * lateHitMult)
-					&& strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * earlyHitMult));
+					&& strumTime < Conductor.songPosition + (Conductor.earlyZoneOffset * earlyHitMult));
 
 				if (strumTime < Conductor.songPosition - Conductor.safeZoneOffset && !wasGoodHit)
 					tooLate = true;
@@ -645,7 +645,7 @@ class Note extends FlxSprite
 			{
 				canBeHit = false;
 
-				if (strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * earlyHitMult))
+				if (strumTime < Conductor.songPosition + (Conductor.earlyZoneOffset * earlyHitMult))
 				{
 					if ((isSustainNote && prevNote.wasGoodHit) || strumTime <= Conductor.songPosition)
 						wasGoodHit = true;

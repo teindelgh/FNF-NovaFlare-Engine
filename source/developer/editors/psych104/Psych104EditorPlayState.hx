@@ -86,7 +86,9 @@ class Psych104EditorPlayState extends MusicBeatSubstate
 
 	override function create()
 	{
-		Conductor.safeZoneOffset = (ClientPrefs.data.safeFrames / 60) * 1000 * playbackRate;
+		games.backend.TimingRules.active = games.backend.TimingRules.fromSettings();
+		ratingsData = Rating.loadDefault(games.backend.TimingRules.active);
+		Conductor.setHitZones(playbackRate);
 		Conductor.songPosition -= startOffset;
 		startOffset = Conductor.crochet;
 		timerToStart = startOffset;
@@ -236,7 +238,7 @@ class Psych104EditorPlayState extends MusicBeatSubstate
 				if(daNote.isSustainNote && strum.sustainReduce) daNote.clipToStrumNote(strum);
 
 				// Kill extremely late notes and cause misses
-				if (Conductor.songPosition - daNote.strumTime > noteKillOffset)
+				if (Conductor.songPosition - daNote.strumTime > (games.backend.TimingRules.active.preset == games.backend.TimingRules.DEFAULT ? noteKillOffset : Math.max(noteKillOffset, Conductor.safeZoneOffset)))
 				{
 					if (daNote.mustPress && !daNote.ignoreNote && (daNote.tooLate || !daNote.wasGoodHit))
 						noteMiss(daNote);

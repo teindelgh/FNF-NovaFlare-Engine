@@ -94,6 +94,8 @@ import general.shaders.MobileShaderConverter;
 	public var goodWindow:Int = 90;
 	public var badWindow:Int = 135;
 	public var safeFrames:Float = 10;
+	public var timingPreset:String = 'Default';
+	public var osuOD:Int = 8;
 	public var marvelousRating:Bool = true;
 	public var marvelousSprite:Bool = true;
 
