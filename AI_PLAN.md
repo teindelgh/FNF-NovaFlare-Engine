@@ -159,7 +159,7 @@ screenshot of the current screen if you ask.
   not load on Android.
 - Show the user pictures of the new skins before finishing.
 
-### Task 4: Extra keys and mod mechanics. Status: TODO
+### Task 4: Extra keys and mod mechanics. Status: IN PROGRESS
 
 - Extra keys already exist: `assets/shared/data/extrakeys.json` covers 1 to 10
   keys. Check them (touch controls, arrow settings, note skins) before writing
