@@ -99,6 +99,15 @@ class SongRect extends FlxSpriteGroup {
         black.antialiasing = ClientPrefs.data.antialiasing;
         add(black);
 
+        // Accents in the song's week colour: a soft glow and a bar at the left edge.
+        var glow = new SegmentGradientRoundRect(0, 0, Std.int(selectShow.width), Std.int(selectShow.height), fixHeight / 4, _songColor, [[0, 0.5, 0.6], [0.45, 0.5, 0]], 1);
+        glow.antialiasing = ClientPrefs.data.antialiasing;
+        add(glow);
+
+        var edge = new Rect(3, fixHeight * 0.2, 5, fixHeight * 0.6, 5, 5, _songColor);
+        edge.antialiasing = ClientPrefs.data.antialiasing;
+        add(edge);
+
         light = new SegmentGradientRoundRect(0, 0, Std.int(selectShow.width), Std.int(selectShow.height), fixHeight / 4, FlxColor.WHITE, [[0.3, 0.5, 0], [1, 0.5, 0.3]], 1);
         light.antialiasing = ClientPrefs.data.antialiasing;
         light.blend = ADD;
