@@ -35,6 +35,7 @@ file, and the next AI carries on from here. The last task reviews everything.
 | Screen Mode | Graphics > Screen | Fit, Stretch, Zoom, Balanced |
 | Timing Preset | Gameplay > Judgement | Default, osu!mania lazer, osu!mania standard, Funky Friday |
 | osu! OD | Gameplay > Judgement | 0-10, default 8, only used by the osu! presets |
+| Hide N/A | User Interface | Hides missing composer and charter in Freeplay, default on |
 
 Main files: `source/games/backend/ArrowSettings.hx`,
 `source/games/objects/LaneUnderlay.hx`,
@@ -128,7 +129,7 @@ https://github.com/ppy/osu/blob/master/osu.Game.Rulesets.Mania/Scoring/ManiaHitW
   +/-50 ms (unverified). Do not invent the rest. Ask the user for values, or
   label the preset "approximate".
 
-### Task 2: Redesign Freeplay. Status: IN PROGRESS
+### Task 2: Redesign Freeplay. Status: DONE
 
 - Songs sorted and grouped by mod name (`SongMetadata.folder`, or the mod's
   `pack.json` name).
@@ -245,3 +246,35 @@ the windows and weights but has no early-press miss. Regular NovaFlare mode only
 **Phone checks:** pick each preset and play a song; check the counter, results
 screen and a replay; on an osu! preset tap just too early and expect a miss; pick
 Default again and check the sliders read 15, 45, 90, 135 and 10.
+
+### Task 2: Redesign Freeplay (DONE, QuickCheck green on f2df81b2)
+
+**Files:** new `freeplayState/backend/FreeplayList.hx` (casing, "N/A", sort and
+row positions, plain logic) and `freeplayState/objects/song/ModHeader.hx`;
+`FreeplayState.hx`, `SongRect.hx`, `DiffRect.hx`, `FuncButton.hx`,
+`BackButton.hx`, `ClientPrefs.hx`, `InterfaceGroup.hx`, `Interface.lang` and
+`freeplay.lang` in 4 languages.
+
+**Choices** (no questions asked; safest picks):
+- Mods are ordered A-Z by `pack.json` name (folder name if missing or still
+  "Name"). Base game is "Friday Night Funkin'" and sorts with the rest. Songs
+  inside a mod keep their week order.
+- Sentence case changes only text with no capital at all. Display only.
+- Search also matches the folder name, and composer as before.
+- "Hide N/A" is in User Interface. A row without composer centres the song name.
+- Look: a header per mod with song count, and each song's week colour as a glow
+  and left edge bar.
+- Also fixed: random stays inside search results; the selection is reset if the
+  list got shorter (for example after disabling mods).
+
+**Checked:** QuickCheck; a throwaway Haxe test of `FreeplayList` (33 checks, all
+passed, includes 700 songs in 30 mods); own diff review.
+
+**Untested (never run on a phone or PC):** the whole new look, header placement
+on screen, scrolling, touch drag, search, random, replays, the mod button, speed
+with 662+ songs, all screen modes, Chinese mod names with the English font.
+
+**Phone checks:** open Freeplay and scroll to both ends; open a song and check
+headers do not overlap the difficulties; search a mod name and a song name; tap
+random during a search; play a replay; disable a mod from the mod button and
+come back; turn Hide N/A off and on in User Interface.
