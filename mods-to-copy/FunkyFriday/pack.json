@@ -1,0 +1,7 @@
+{
+	"name": "Funky Friday",
+	"description": "Funky Friday title, menus and loading screens.",
+	"restart": true,
+	"runsGlobally": true,
+	"color": [255, 140, 0]
+}

@@ -526,6 +526,9 @@ class Main extends Sprite
 				var imageRatio = Std.parseFloat(Std.string(Reflect.field(overlaySave.data, 'imageCompressionRatio')));
 				if (Math.isFinite(imageRatio)) ClientPrefs.data.imageCompressionRatio = imageRatio;
 				#if android
+				var savedHideNotch:Dynamic = Reflect.field(overlaySave.data, 'hideNotch');
+				if (Std.isOfType(savedHideNotch, Bool))
+					ClientPrefs.data.hideNotch = savedHideNotch;
 				var savedPerformanceHints:Dynamic = Reflect.field(overlaySave.data, 'androidPerformanceHints');
 				if (Std.isOfType(savedPerformanceHints, Bool))
 					ClientPrefs.data.androidPerformanceHints = savedPerformanceHints;
@@ -555,6 +558,7 @@ class Main extends Sprite
 		ClientPrefs.applyStableUpdatePacingPreference();
 		#if android
 		mobile.backend.AndroidPerformanceHints.setEnabled(ClientPrefs.data.androidPerformanceHints);
+		mobile.backend.DisplayNotch.apply();
 		#end
 		var deviceLimit:Int = GL.context == null ? 0 : GL.getParameter(GL.MAX_TEXTURE_SIZE);
 		ImageCompression.configure(deviceLimit, 0, ClientPrefs.data.imageCompressionRatio,

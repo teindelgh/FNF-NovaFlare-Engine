@@ -23,6 +23,7 @@ import crowplexus.hscript.Parser;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxFilterFrames;
 
+import general.backend.FunkyLoadingScreen;
 import general.backend.thread.ThreadEvent;
 import general.backend.DeepDebugTracker;
 import states.loadingState.backend.*;
@@ -86,7 +87,14 @@ class LoadingState extends MusicBeatState
 	{
 		if (ClientPrefs.data.deepDebug && Std.isOfType(target, PlayState) && PlayState.SONG != null)
 			DeepDebugTracker.begin(PlayState.SONG.song, Mods.currentModDirectory, Difficulty.getString());
-		MusicBeatState.switchState(getNextState(target, stopMusic, intrusive));
+		final next:FlxState = getNextState(target, stopMusic, intrusive);
+		// Show the loading screen alone, without the fade art in front of it.
+		if (Std.isOfType(next, LoadingState))
+		{
+			FlxTransitionableState.skipNextTransIn = true;
+			FlxTransitionableState.skipNextTransOut = true;
+		}
+		MusicBeatState.switchState(next);
 	}
 
 	function get_loaded():Int {
@@ -106,17 +114,11 @@ class LoadingState extends MusicBeatState
 		if (curPercent == v) return v;
 		curPercent = v;
 
-		bar.scale.x = button.width / 2 + (FlxG.width - button.width) * curPercent;
-		button.x = FlxG.width * curPercent - button.width * curPercent;
-		bar.updateHitbox();
-		button.updateHitbox();
-		var precent:Float = Math.floor(curPercent * 10000) / 100;
-		if (precent % 1 == 0)
-			precentText.text = precent + '.00%';
-		else if ((precent * 10) % 1 == 0)
-			precentText.text = precent + '0%';
-		else
-			precentText.text = precent + '%'; // 修复显示问题
+		if (screen != null)
+		{
+			screen.status = 'Loading game.. ' + Std.int(curPercent * 100) + '%';
+			screen.progress = curPercent;
+		}
 
 		if (curPercent == 1)
 		{
@@ -185,17 +187,9 @@ class LoadingState extends MusicBeatState
 	var target:FlxState = null;
 	var stopMusic:Bool = false;
 
-	var filePath:String = 'menuExtend/LoadingState/';
-
-	var bar:FlxSprite;
-
-	var button:Rect;
-	var barHeight:Int = 10;
-
 	var intendedPercent:Float = 0;
 	var curPercent(null, set):Float = 0;
-	var precentText:FlxText;
-	var loads:FlxSprite;
+	var screen:FunkyLoadingScreen = null;
 
 	override function create()
 	{
@@ -203,58 +197,9 @@ class LoadingState extends MusicBeatState
 
 		instance = this;
 
-		var bg = new FlxSprite().loadGraphic(Paths.image(filePath + 'loadScreen'));
-		bg.setGraphicSize(Std.int(FlxG.width));
-		bg.antialiasing = ClientPrefs.data.antialiasing;
-		bg.updateHitbox();
-		add(bg);
-
-		loads = new FlxSprite().loadGraphic(Paths.image(filePath + 'loadIcon'));
-		loads.antialiasing = ClientPrefs.data.antialiasing;
-		loads.updateHitbox();
-		loads.x = FlxG.width - loads.width - 2;
-		loads.y = 5;
-		add(loads);
-
-		var bg:FlxSprite = new FlxSprite(0, FlxG.height - barHeight).makeGraphic(1, 1, FlxColor.BLACK);
-		bg.scale.set(FlxG.width, barHeight);
-		bg.updateHitbox();
-		bg.alpha = 0.4;
-		bg.screenCenter(X);
-		add(bg);
-
-		bar = new FlxSprite(0, FlxG.height - barHeight).makeGraphic(1, 1, FlxColor.WHITE);
-		bar.scale.set(0, barHeight);
-		bar.alpha = 0.6;
-		bar.updateHitbox();
-		add(bar);
-
-		button = new Rect(0, 0, 35, barHeight, 10, 10);
-		button.y = FlxG.height - button.height;
-		button.antialiasing = ClientPrefs.data.antialiasing;
-		button.updateHitbox();
-		add(button);
-
-		precentText = new FlxText(520, 600, 400, '0%', 30);
-		precentText.setFormat(Paths.font("loadScreen.ttf"), 25, FlxColor.WHITE, RIGHT, OUTLINE_FAST, FlxColor.TRANSPARENT);
-		precentText.borderSize = 0;
-		precentText.antialiasing = ClientPrefs.data.antialiasing;
-		add(precentText);
-		precentText.x = FlxG.width - precentText.width - 2;
-		precentText.y = FlxG.height - precentText.height - barHeight - 2;
-
-		var JustSay = new FlxText(0, FlxG.height - precentText.height - barHeight - 2, FlxG.width, '', 30);
-		JustSay.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), 25, FlxColor.WHITE, LEFT, OUTLINE_FAST, FlxColor.TRANSPARENT);
-		JustSay.antialiasing = ClientPrefs.data.antialiasing;
-		JustSay.x = 10;
-		add(JustSay);
-		try {
-			var filename = 'language/JustSay/JustSay-' + Language.get('justsayLang', 'main') + '.txt';
-			var file = File.getContent(Paths.getSharedPath(filename));
-			var lines = file.split('
-');
-			JustSay.text = 'Tags: ' + lines[FlxG.random.int(0, lines.length)];
-		} catch (e) { JustSay.text = ''; }
+		screen = new FunkyLoadingScreen('Loading game.. 0%', true);
+		screen.progress = 0;
+		add(screen);
 
 		GCManager.enable(false);
 
@@ -304,8 +249,6 @@ class LoadingState extends MusicBeatState
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
-
-		loads.angle += 1.5;
 
 		if (curPercent != intendedPercent)
 		{

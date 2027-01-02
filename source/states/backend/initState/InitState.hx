@@ -34,7 +34,6 @@ import mobile.states.CopyState;
 #end
 
 #if hxvlc
-import hxvlc.flixel.FlxVideoSprite;
 #end
 
 #if android
@@ -49,8 +48,6 @@ import sys.io.File;
 
 class InitState extends MusicBeatState
 {
-	var skipVideo:FlxText;
-
 	var mustUpdate:Bool = false;
 
 	public static var updateVersion:String = '';
@@ -76,6 +73,7 @@ class InitState extends MusicBeatState
 
 		ClientPrefs.loadPrefs();
 		general.backend.ScreenScaleMode.refresh(); // apply the saved screen mode
+		mobile.backend.DisplayNotch.apply();
 		var maxTextureSize:Int = GL.getParameter(GL.MAX_TEXTURE_SIZE);
 		ImageCompression.configure(maxTextureSize, 0, ClientPrefs.data.imageCompressionRatio,
 			ClientPrefs.data.minImageCompressionSize);
@@ -135,45 +133,6 @@ class InitState extends MusicBeatState
 		trace("GL_VERSION=" + GL.getString(GL.VERSION));
 
 		Language.resetData();
-
-		#if CHECK_FOR_UPDATES
-		if (ClientPrefs.data.checkForUpdates)
-		{
-			var thread = Thread.create(() ->
-        	{
-				try
-				{
-					trace('checking for update');
-					var http = new haxe.Http("https://raw.githubusercontent.com/NovaFlare-Engine-Concentration/FNF-NovaFlare-Engine/refs/heads/main/gitVersion.txt");
-		
-					http.onData = function(data:String)
-					{
-						var splitLines:Array<String> = data.split('\n');
-						var onlineAppVersion:String = splitLines.length > 0 ? splitLines[0].trim() : '';
-						var onlineDataVersion:String = splitLines.length > 1 ? splitLines[1].trim() : onlineAppVersion;
-						updateVersion = onlineAppVersion != '' ? onlineAppVersion : onlineDataVersion;
-						TitleState.updateVersion = updateVersion;
-
-						var remoteCode:Int = parseVersionCode(onlineDataVersion);
-						var localCode:Int = parseVersionCode(Std.string(MainMenuState.novaFlareEngineDataVersion));
-						trace('version online: ' + updateVersion + ' (' + onlineDataVersion + '), your version: ' + MainMenuState.novaFlareEngineVersion + ' / data ' + MainMenuState.novaFlareEngineDataVersion);
-						if (remoteCode > localCode)
-						{
-							trace('versions arent matching!');
-							mustUpdate = true;
-						}
-					}
-		
-					http.onError = function(error)
-					{
-						trace('error: $error');
-					}
-		
-					http.request();
-				}
-			});
-		}
-		#end
 
 		#if mobile
 		var allowAutomaticCopy:Bool = #if ios !CopyState.hasAttemptedIOSCopy() || !CopyState.checkExistingFiles()
@@ -410,16 +369,9 @@ class InitState extends MusicBeatState
 
 	function startCutscenesIn()
 	{
-		if (!ClientPrefs.data.skipTitleVideo)
-			#if VIDEOS_ALLOWED
-			startVideo('menuExtend/titleIntro');
-			#else
-			changeState();
-			#end
-		else
-			changeState();
+		changeState();
 	}
-	
+
 	override function update(elapsed:Float)
 	{
 		if (FlxG.sound.music != null)
@@ -457,154 +409,13 @@ class InitState extends MusicBeatState
 		
 		if (pressedEnter)
 		{
-			#if VIDEOS_ALLOWED
-			if (video != null && !videoFinished)
-				videoEnd();
-			else
-				changeState();
-			#else
 			changeState();
-			#end
 			return;
 		}
-	
+
 		super.update(elapsed);
 	}
 	
-	#if VIDEOS_ALLOWED
-	var video:FlxVideoSprite;
-	var videoFinished:Bool = false;
-	var videoHasFrame:Bool = false;
-	var videoWatchdog:FlxTimer;
-	
-	function startVideo(name:String)
-	{
-		videoFinished = false;
-		videoHasFrame = false;
-		skipVideo = new FlxText(0, FlxG.height - 26, 0, "Press " + #if android "Back on your Phone " #else "Enter " #end + "to skip", 18);
-		skipVideo.setFormat(Assets.getFont("assets/fonts/montserrat.ttf").fontName, 18);
-		skipVideo.alpha = 0;
-		skipVideo.alignment = CENTER;
-		skipVideo.screenCenter(X);
-		skipVideo.scrollFactor.set();
-		skipVideo.antialiasing = ClientPrefs.data.antialiasing;
-	
-		#if VIDEOS_ALLOWED
-		var filepath:String = Paths.video(name);
-		#if sys
-		if (!FileSystem.exists(filepath))
-		#else
-		if (!OpenFlAssets.exists(filepath))
-		#end
-		{
-			FlxG.log.warn('Couldnt find video file: ' + name);
-			videoEnd();
-			return;
-		}
-	
-		video = new FlxVideoSprite(0, 0);
-		video.antialiasing = true;
-		video.bitmap.onFormatSetup.add(function():Void
-		{
-			if (video.bitmap != null && video.bitmap.bitmapData != null)
-			{
-				var scale:Float = Math.min(
-					FlxG.width / video.bitmap.bitmapData.width,
-					FlxG.height / video.bitmap.bitmapData.height
-				);
-				video.setGraphicSize(video.bitmap.bitmapData.width * scale, video.bitmap.bitmapData.height * scale);
-				video.updateHitbox();
-				video.screenCenter();
-			}
-		});
-		video.bitmap.onEndReached.add(videoEnd);
-		video.bitmap.onEncounteredError.add(function(message:String):Void
-		{
-			FlxG.log.error('Video playback failed: ' + message);
-			videoEnd();
-		});
-		video.bitmap.onDisplay.add(function():Void
-		{
-			if (videoHasFrame)
-				return;
-			videoHasFrame = true;
-			if (videoWatchdog != null)
-			{
-				videoWatchdog.cancel();
-				videoWatchdog = null;
-			}
-		});
-		add(video);
-		if (!video.load(filepath))
-		{
-			FlxG.log.warn('Couldnt load video file: ' + filepath);
-			videoEnd();
-			return;
-		}
-		new FlxTimer().start(0.001, function(_):Void
-		{
-			if (video != null && video.bitmap != null && FlxG.state == this)
-			{
-				if (!video.play())
-				{
-					FlxG.log.error('Video player refused to start: ' + filepath);
-					videoEnd();
-					return;
-				}
-				if (!videoHasFrame)
-				{
-					videoWatchdog = new FlxTimer().start(8, function(_):Void
-					{
-						if (!videoFinished && !videoHasFrame && FlxG.state == this)
-						{
-							FlxG.log.error('Video produced no display frame: ' + filepath);
-							videoEnd();
-						}
-					});
-				}
-			}
-		});
-	
-		showText();
-		#else
-		FlxG.log.warn('Platform not supported!');
-		videoEnd();
-		return;
-		#end
-	}
-	
-	function videoEnd()
-	{
-		if (videoFinished)
-			return;
-		videoFinished = true;
-		if (videoWatchdog != null)
-		{
-			videoWatchdog.cancel();
-			videoWatchdog = null;
-		}
-		if (skipVideo != null) skipVideo.visible = false;
-		var oldVideo:FlxVideoSprite = video;
-		video = null;
-		if (oldVideo != null) {
-			if (oldVideo.bitmap != null)
-				oldVideo.bitmap.onEndReached.remove(videoEnd);
-			oldVideo.stop();
-			remove(oldVideo, true);
-			oldVideo.destroy();
-		}
-		changeState();
-		trace("end");
-	}
-	
-	function showText()
-	{
-		add(skipVideo);
-		FlxTween.tween(skipVideo, {alpha: 1}, 1, {ease: FlxEase.quadIn});
-		FlxTween.tween(skipVideo, {alpha: 0}, 1, {ease: FlxEase.quadIn, startDelay: 4});
-	}
-	#end
-
 	var changingState:Bool = false;
 
 	function changeState() {

@@ -54,16 +54,14 @@ class MaintenanceGroup extends OptionCata
 		addOption(option);
 
 		#if android
-		var storageFolderArray:Array<String> = ['NovaFlare Engine', 'NovaFlare Engine-1.2'];
+		// The real folder names stay the same; only the labels shown in the menu change.
+		var storageFolderArray:Array<Array<String>> = [['NovaFlare Engine', 'NovaFlare Engine-1.2'], ['Funky Friday', 'Funky Friday 1.2']];
 		var option:Option = new Option(this, 'storageFolder', STRING, storageFolderArray);
 		option.onChange = onChangeStorageFolder;
 		addOption(option);
 		#end
 
 		var option:Option = new Option(this, 'discordRPC', BOOL);
-		addOption(option);
-
-		var option:Option = new Option(this, 'checkForUpdates', BOOL);
 		addOption(option);
 
 		var option:Option = new Option(this, 'useFlixelCoords', BOOL);

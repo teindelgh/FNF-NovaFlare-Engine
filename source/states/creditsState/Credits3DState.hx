@@ -85,7 +85,7 @@ class Credits3DState extends MusicBeatState
 	static inline var LINE:Int = 0x33FFFFFF;
 
 	static var CREDITS:Array<Credit3D> = [
-		{name:"Beihu", icon:"beihu", role:"Main Programmer", desc:"Head of NovaFlare Engine\n\nNothing special.", color:0xFFFFC0CB,
+		{name:"Beihu", icon:"beihu", role:"Main Programmer", desc:"Head of the engine\n\nNothing special.", color:0xFFFFC0CB,
 			links:[["BILIBILI", "https://b23.tv/QfPKw2o"], ["YOUTUBE", "https://youtube.com/@beihu235"], ["GITHUB", "https://github.com/beihu235"]]},
 		{name:"MaoPou", icon:"maopou", role:"Programmer", desc:"Code help\n\nA crumb who likes to write code, but doesn't like to look at code :)", color:0xFFFFFFFF,
 			links:[["BILIBILI", "https://space.bilibili.com/1548393523"], ["GITHUB", "https://github.com/MaoPou"]]},

@@ -128,6 +128,12 @@ class GraphicsGroup extends OptionCata
 		addOption(screenModeOption);
 		screenModeOption.onChange = onChangeScreenMode;
 
+		#if android
+		var option:Option = new Option(this, 'hideNotch', BOOL);
+		option.onChange = mobile.backend.DisplayNotch.apply;
+		addOption(option);
+		#end
+
 		/////--FPScounter--\\\\\
 
 		var option:Option = new Option(this, 'FPScounter', TEXT);

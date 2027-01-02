@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
 	<!-- _________________________ Application Settings _________________________ -->
-	<app title="NovaFlare Engine" file="NovaFlare Engine" packageName="com.NovaFlareEngineNew" package="com.NovaFlareEngineNew" main="Main" version="1.2.5" build-number="43261220" company="NF-crew" />
+	<app title="Funky Friday" file="NovaFlare Engine" packageName="com.NovaFlareEngineNew" package="com.NovaFlareEngineNew" main="Main" version="1.2.5" build-number="43261220" company="NF-crew" />
 	<app package="com.NovaFlareEngineNew.renderdiagnostics" if="android novaflare_render_diagnostics" />
 
 	<!--Switch Export with Unique ApplicationID and Icon-->
@@ -399,13 +399,13 @@
 
 	<assets path='art/icon16.png' rename='icon.png' if="linux" />
 	<section if="android">
-		<icon path="art/iconOG.png" size='36'/>
-		<icon path="art/iconOG.png" size='48'/>
-		<icon path="art/iconOG.png" size='72'/>
-		<icon path="art/iconOG.png" size='96'/>
-		<icon path="art/iconOG.png" size='144'/>
-		<icon path="art/iconOG.png" size='192'/>
-    	<icon path="art/iconOG.png"/>
+		<icon path="art/iconFunky.png" size='36'/>
+		<icon path="art/iconFunky.png" size='48'/>
+		<icon path="art/iconFunky.png" size='72'/>
+		<icon path="art/iconFunky.png" size='96'/>
+		<icon path="art/iconFunky.png" size='144'/>
+		<icon path="art/iconFunky.png" size='192'/>
+    	<icon path="art/iconFunky.png"/>
     </section>
     <section if="desktop">
     	<icon path="art/icon16-PC.png" size='16'/>

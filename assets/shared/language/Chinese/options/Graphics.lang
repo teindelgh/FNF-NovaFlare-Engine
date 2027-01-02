@@ -25,3 +25,4 @@ watermarkScale => 大小
 Screen => Screen
 hideBlackBars => Hide Black Bars
 screenMode => Screen Mode
+hideNotch => Hide Black Notch

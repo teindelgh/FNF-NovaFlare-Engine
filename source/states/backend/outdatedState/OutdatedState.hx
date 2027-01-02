@@ -21,7 +21,7 @@ class OutdatedState extends MusicBeatState
 		if (controls.mobileC)
 		{
 			guh = "Sup kiddo, looks like you're running an   \n
-			outdated version of NovaFlare Engine ("
+			outdated version of Funky Friday ("
 				+ MainMenuState.novaFlareEngineVersion
 				+ "),\n
 			please update to "
@@ -34,7 +34,7 @@ class OutdatedState extends MusicBeatState
 		else
 		{
 			guh = "Sup bro, looks like you're running an   \n
-			outdated version of NovaFlare Engine ("
+			outdated version of Funky Friday ("
 				+ MainMenuState.novaFlareEngineVersion
 				+ "),\n
 			please update to "

@@ -10,7 +10,7 @@ import lime.system.System as LimeSystem;
 
 class SelectGameSubState extends MusicBeatSubstate
 {
-    var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuExtend/LoadingState/loadScreen'));
+    var bg:FlxSprite = general.backend.FunkyArt.sprite('titleBg');
 	var ui:FlxSprite = new FlxSprite().makeGraphic(FlxG.width - 200, FlxG.height - 200, 0xFF000000);
     var subcameras:FlxCamera;
 
@@ -47,9 +47,8 @@ class SelectGameSubState extends MusicBeatSubstate
 
         var maxScale:Float = Math.max(FlxG.width / bg.width, FlxG.height / bg.height);
 
-		bg.setGraphicSize(Std.int(FlxG.width));
+		general.backend.FunkyArt.cover(bg);
 		bg.antialiasing = ClientPrefs.data.antialiasing;
-		bg.updateHitbox();
 		bg.alpha = 0.3;
 		add(bg);
 
@@ -340,7 +339,7 @@ class SelectGameSubState extends MusicBeatSubstate
 				}
 				if (!originfunkin.OriginFunkinConfig.requestOrigin())
 				{
-					SUtil.showPopUp("Could not save the Origin Funkin startup request.", "NovaFlare Engine");
+					SUtil.showPopUp("Could not save the Origin Funkin startup request.", "Funky Friday");
 					return false;
 				}
 
@@ -353,7 +352,7 @@ class SelectGameSubState extends MusicBeatSubstate
 				}
 				if (!originfunkin.OriginFunkinConfig.requestCodeName())
 				{
-					SUtil.showPopUp("Could not save the CodeName startup request.", "NovaFlare Engine");
+					SUtil.showPopUp("Could not save the CodeName startup request.", "Funky Friday");
 					return false;
 				}
 				#end

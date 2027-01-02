@@ -21,3 +21,4 @@ watermarkScale => Cambia el tamaño de la marca de agua.
 Screen => Screen
 hideBlackBars => Fill the side bars so the game uses the full screen
 screenMode => Fit shows bars. Stretch distorts, Zoom crops edges, Balanced does a bit of both.
+hideNotch => Use the camera area where the battery and time sit. Turn on Hide Black Bars too.

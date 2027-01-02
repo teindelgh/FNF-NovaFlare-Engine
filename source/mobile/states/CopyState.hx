@@ -40,9 +40,7 @@ class CopyState extends MusicBeatState
 	}
 	#end
 
-	public var loadingImage:FlxSprite;
-	public var bottomBG:FlxSprite;
-	public var loadedText:FlxText;
+	var screen:general.backend.FunkyLoadingScreen;
 	public var copyLoop:FlxAsyncLoop;
 
 	public var isOption:Bool = false;
@@ -109,21 +107,9 @@ class CopyState extends MusicBeatState
 				"Notice!");
 			#end
 
-			add(new FlxSprite(0, 0).makeGraphic(FlxG.width, FlxG.height, 0xffcaff4d));
-
-			loadingImage = new FlxSprite(0, 0, Paths.image('funkay'));
-			loadingImage.setGraphicSize(0, FlxG.height);
-			loadingImage.updateHitbox();
-			loadingImage.screenCenter();
-			add(loadingImage);
-
-			bottomBG = new FlxSprite(0, FlxG.height - 26).makeGraphic(FlxG.width, 26, 0xFF000000);
-			bottomBG.alpha = 0.6;
-			add(bottomBG);
-
-			loadedText = new FlxText(bottomBG.x, bottomBG.y + 4, FlxG.width, '', 16);
-			loadedText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER);
-			add(loadedText);
+			// Read straight from the app, so it shows before any file is copied.
+			screen = new general.backend.FunkyLoadingScreen('');
+			add(screen);
 
 			// FlxAsyncLoop already spreads the work across updates. Creating it
 			// and adding it from a worker thread races Flixel's state/display
@@ -200,9 +186,12 @@ class CopyState extends MusicBeatState
 				});
 			}
 			if (maxLoopTimes == 0)
-				loadedText.text = "Completed!";
+				screen.status = "Completed!";
 			else
-				loadedText.text = '$loopTimes/$maxLoopTimes';
+			{
+				screen.status = 'Copying files.. $loopTimes/$maxLoopTimes';
+				screen.progress = maxLoopTimes > 0 ? loopTimes / maxLoopTimes : 0;
+			}
 		}
 		super.update(elapsed);
 	}

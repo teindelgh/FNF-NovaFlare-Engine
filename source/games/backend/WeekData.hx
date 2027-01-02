@@ -135,7 +135,10 @@ class WeekData
 					}
 				}
 
-				for (file in FileSystem.readDirectory(folderPath))
+				// Android lists files in no particular order.
+				final files:Array<String> = FileSystem.readDirectory(folderPath);
+				files.sort(naturalOrder);
+				for (file in files)
 				{
 					var path = haxe.io.Path.join([folderPath, file]);
 					if (!FileSystem.isDirectory(path) && file.endsWith('.json'))
@@ -146,6 +149,70 @@ class WeekData
 			}
 		}
 		#end
+
+		if (isStoryMode == true)
+			tidyStoryOrder();
+	}
+
+	/** Sorts names so that "week2" comes before "week10". */
+	static function naturalOrder(a:String, b:String):Int
+	{
+		final digits:EReg = ~/[0-9]+/g;
+		final pad = function(found:EReg):String return StringTools.lpad(found.matched(0), '0', 8);
+		return Reflect.compare(digits.map(a.toLowerCase(), pad), digits.map(b.toLowerCase(), pad));
+	}
+
+	/**
+	 * Story Mode order: the base game first, then one mod after another, and
+	 * inside a mod the full weeks before the single-song extras.
+	 */
+	static function tidyStoryOrder():Void
+	{
+		final ordered:Array<String> = [];
+		final folders:Array<String> = [];
+		final full:Map<String, Array<String>> = [];
+		final single:Map<String, Array<String>> = [];
+
+		for (name in weeksList)
+		{
+			if (StringTools.startsWith(name, 'origin-'))
+			{
+				ordered.push(name); // weekList.txt already has these in order
+				continue;
+			}
+
+			final week:WeekData = weeksLoaded.get(name);
+			if (!full.exists(week.folder))
+			{
+				folders.push(week.folder);
+				full.set(week.folder, []);
+				single.set(week.folder, []);
+			}
+			final group = (week.songs != null && week.songs.length > 1) ? full : single;
+			group.get(week.folder).push(name);
+		}
+
+		for (folder in folders)
+		{
+			for (name in full.get(folder))
+				ordered.push(name);
+			for (name in single.get(folder))
+				ordered.push(name);
+		}
+		weeksList = ordered;
+	}
+
+	/**
+	 * Whether the week another week names in `weekBefore` has been beaten.
+	 * Scores are saved under "origin-week1" or "modfolder-week1", while week
+	 * files usually just say "week1".
+	 */
+	public static function isWeekBeaten(name:String, folder:String, beaten:Map<String, Bool>):Bool
+	{
+		for (key in [name, '$folder-$name', 'origin-$name'])
+			if (beaten.get(key) == true)
+				return true;
+		return false;
 	}
 
 	private static function addWeek(weekName:String, filePath:String, modPath:String, i:Int)

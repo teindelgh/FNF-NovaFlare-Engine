@@ -548,7 +548,7 @@ class FreeplayState extends MusicBeatState
 
 		#if windows
 		var currentWindow = lime.app.Application.current.window;
-		currentWindow.title = "NovaFlare Engine";
+		currentWindow.title = "Funky Friday";
 		#end
 	}
 
@@ -557,7 +557,7 @@ class FreeplayState extends MusicBeatState
 		var leWeek:WeekData = WeekData.weeksLoaded.get(name);
 		return (!leWeek.startUnlocked
 			&& leWeek.weekBefore.length > 0
-			&& (!StoryMenuState.weekCompleted.exists(leWeek.weekBefore) || !StoryMenuState.weekCompleted.get(leWeek.weekBefore)));
+			&& !WeekData.isWeekBeaten(leWeek.weekBefore, leWeek.folder, StoryMenuState.weekCompleted));
 	}
 
 	function outputEvent(name:String):() -> Void {

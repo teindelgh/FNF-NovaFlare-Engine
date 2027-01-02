@@ -3685,7 +3685,7 @@ class PlayState extends MusicBeatState
 		persistentUpdate = false;
 
 		#if ACHIEVEMENTS_ALLOWED
-		var weekNoMiss:String = WeekData.getWeekFileName() + '_nomiss';
+		var weekNoMiss:String = weekNoMissName();
 		checkForAchievement([weekNoMiss, 'ur_bad', 'ur_good', 'hype', 'two_keys', 'toastie', 'debugger']);
 		#end
 
@@ -5839,6 +5839,16 @@ class PlayState extends MusicBeatState
 	}
 
 	#if ACHIEVEMENTS_ALLOWED
+	/**
+	 * Achievements are named after the week file ("week1_nomiss"), not after the
+	 * "origin-week1" key used for scores, which never matched.
+	 */
+	function weekNoMissName():String
+	{
+		final week:WeekData = WeekData.getCurrentWeek();
+		return (week != null ? week.fileName : '') + '_nomiss';
+	}
+
 	private function checkForAchievement(achievesToCheck:Array<String> = null)
 	{
 		if (chartingMode)
@@ -5854,7 +5864,7 @@ class PlayState extends MusicBeatState
 				continue;
 
 			var unlock:Bool = false;
-			if (name != WeekData.getWeekFileName() + '_nomiss') // common achievements
+			if (name != weekNoMissName()) // common achievements
 			{
 				switch (name)
 				{

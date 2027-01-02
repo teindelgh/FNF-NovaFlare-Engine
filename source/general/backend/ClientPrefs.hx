@@ -167,6 +167,8 @@ import general.shaders.MobileShaderConverter;
 	public var customFadeSound:Float = 0.5;
 	public var customFadeText:Bool = true;
 	public var skipTitleVideo:Bool = false;
+	/** Android: also draw into the camera cutout area, where the status icons are. */
+	public var hideNotch:Bool = false;
 	public var hideNA:Bool = true;
 	public var audioDisplayQuality:Int = 1;
 	public var audioDisplayUpdate:Int = 50;

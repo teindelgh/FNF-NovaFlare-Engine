@@ -234,7 +234,7 @@ class CrashHandler
 
 		#if sys
 		try
-			mobile.backend.SUtil.showPopUp(errorText, "NovaFlare Engine - Error")
+			mobile.backend.SUtil.showPopUp(errorText, "Funky Friday - Error")
 		catch (_:Dynamic)
 			Sys.println(errorText);
 		#else

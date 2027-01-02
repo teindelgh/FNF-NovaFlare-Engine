@@ -21,6 +21,7 @@ import flixel.math.FlxMath;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.system.FlxSound;
 
+import general.backend.FunkyArt;
 import general.objects.AchievementPopup;
 
 import developer.editors.MasterEditorMenu;
@@ -59,7 +60,7 @@ class MainMenuState extends MusicBeatState
 	public static var curSelected:Int = 0;
 	public static var saveCurSelected:Int = 0;
 
-	var menuItems:FlxTypedGroup<FlxSprite>;
+	var menuItems:FlxTypedGroup<MainMenuItem>;
 
 	public var camGame:FlxCamera;
 	public var camHUD:FlxCamera;
@@ -81,6 +82,7 @@ class MainMenuState extends MusicBeatState
 
 	var magenta:FlxSprite;
 	var logoBl:FlxSprite;
+	var funkyLogoScale:Float = 0;
 
 	var SoundTime:Float = 0;
 	var BeatTime:Float = 0;
@@ -158,21 +160,16 @@ class MainMenuState extends MusicBeatState
 
 		bg.scrollFactor.set(0, 0);
 
-		logoBl = new FlxSprite(0, 0);
-		logoBl.frames = Paths.getSparrowAtlas('logoBumpin');
-		logoBl.antialiasing = ClientPrefs.data.antialiasing;
-		logoBl.animation.addByPrefix('bump', 'logo bumpin', 24, false);
-		logoBl.animation.play('bump');
-		logoBl.offset.x = 0;
-		logoBl.offset.y = 0;
-		logoBl.scale.x = (640 / logoBl.frameWidth);
-		logoBl.scale.y = logoBl.scale.x;
+		logoBl = FunkyArt.sprite('logo');
+		funkyLogoScale = 560 / logoBl.frameWidth;
+		logoBl.scale.set(funkyLogoScale * FunkyArt.widthFix(), funkyLogoScale);
 		logoBl.updateHitbox();
 		add(logoBl);
 		logoBl.scrollFactor.set(0, 0);
 		logoBl.x = 1280 + 320 - logoBl.width / 2;
+		// Right of the buttons, left of the up/down touch buttons.
 		logoBl.y = 360 - logoBl.height / 2;
-		logoTween = FlxTween.tween(logoBl, {x: 1280 - 320 - logoBl.width / 2}, 0.6, {ease: FlxEase.backInOut});
+		logoTween = FlxTween.tween(logoBl, {x: 900 - logoBl.width / 2}, 0.6, {ease: FlxEase.backInOut});
 
 		if (timeSure())
 		{
@@ -189,64 +186,49 @@ class MainMenuState extends MusicBeatState
 			initSnow();
 		}
 
-		menuItems = new FlxTypedGroup<FlxSprite>();
+		menuItems = new FlxTypedGroup<MainMenuItem>();
 		add(menuItems);
 
-		var scale:Float = 0.6;
-		if (optionShit.length > 6)
-		{
-			scale = 6 / optionShit.length;
-		}
+		// Every button gets an equal slice of the screen height.
+		final slot:Float = Math.min(110, 640 / optionShit.length);
+		// "Zoom" screen mode cuts off the sides: stay clear of the hidden part.
+		final hidden:Float = Math.max(0, -FlxG.scaleMode.offset.x / FlxG.scaleMode.scale.x);
+		final itemX:Float = Math.max(100, hidden + 40);
 
 		for (i in 0...optionShit.length)
 		{
-			var menuItem:FlxSprite = new FlxSprite(-600, 0);
-			menuItem.scale.x = scale;
-			menuItem.scale.y = scale;
+			var menuItem:MainMenuItem = new MainMenuItem(-600, 0);
 			menuItem.frames = Paths.getSparrowAtlas('mainmenu/menu_' + optionShit[i]);
 			menuItem.animation.addByPrefix('idle', optionShit[i] + " basic", 24);
 			menuItem.animation.addByPrefix('selected', optionShit[i] + " white", 24);
-			menuItem.animation.play('idle');
+			menuItem.animation.play(i == curSelected ? 'selected' : 'idle');
 			menuItem.ID = i;
-
-			menuItems.add(menuItem);
-			var scr:Float = (optionShit.length - 4) * 0.135;
-			if (optionShit.length < 6)
-				scr = 0;
 			menuItem.antialiasing = ClientPrefs.data.antialiasing;
-			menuItem.updateHitbox();
+			menuItem.fit(0.6, 560, slot + 8);
+			menuItem.centerY = 345 + (i - (optionShit.length - 1) / 2) * slot;
+			menuItem.place();
+			menuItems.add(menuItem);
 
-			if (menuItem.ID == curSelected)
-			{
-				menuItem.animation.play('selected');
-				menuItem.updateHitbox();
-			}
-		}
-
-		for (i in 0...optionShit.length)
-		{
-			var option:FlxSprite = menuItems.members[i];
-
-			if (optionShit.length % 2 == 0)
-			{
-				option.y = 360 + (i - optionShit.length / 2) * 110;
-			}
-			else
-			{
-				option.y = 360 + (i - (optionShit.length / 2 + 0.5)) * 135;
-			}
-			optionTween[i] = FlxTween.tween(option, {x: 100}, 0.7 + 0.08 * i, {
+			optionTween[i] = FlxTween.tween(menuItem, {x: itemX}, 0.7 + 0.08 * i, {
 				ease: FlxEase.backInOut
 			});
 		}
 
-		var versionShit:FlxText = new FlxText(12, FlxG.height - 44, 400, Language.get('novaFlareEngine', 'mainmenu') + " v " + novaFlareEngineVersion, 12);
+		// Keep the version text beside the corner icon instead of on top of it.
+		var textLeft:Float = 12;
+		if (Main.watermark != null && Main.watermark.visible)
+		{
+			var iconRight:Float = (Main.watermark.x + Main.watermark.width + 6 - FlxG.scaleMode.offset.x) / FlxG.scaleMode.scale.x;
+			textLeft = FlxMath.bound(iconRight, 12, 240);
+		}
+
+		var versionShit:FlxText = new FlxText(textLeft, FlxG.height - 44, 400, Language.get('novaFlareEngine', 'mainmenu') + " v " + novaFlareEngineVersion, 12);
 		versionShit.scrollFactor.set();
 		versionShit.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		versionShit.antialiasing = ClientPrefs.data.antialiasing;
 		add(versionShit);
 		versionShit.cameras = [camHUD];
-		var versionShit:FlxText = new FlxText(12, FlxG.height - 24, 0, Language.get('fridayNightFunkin', 'mainmenu') + " v " + '0.2.8', 12);
+		var versionShit:FlxText = new FlxText(textLeft, FlxG.height - 24, 0, Language.get('fridayNightFunkin', 'mainmenu') + " v " + '0.2.8', 12);
 		versionShit.scrollFactor.set();
 		versionShit.setFormat(Paths.font(Language.get('fontName', 'main') + '.ttf'), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(versionShit);
@@ -363,7 +345,7 @@ class MainMenuState extends MusicBeatState
 			{
 				usingMouse = false;
 
-				menuItems.forEach(function(spr:FlxSprite)
+				menuItems.forEach(function(spr:MainMenuItem)
 				{
 					if (curSelected == spr.ID)
 					{
@@ -411,28 +393,23 @@ class MainMenuState extends MusicBeatState
 			if (currentColorAgain <= 0)
 				currentColorAgain = 6;
 
-			logoBl.animation.play('bump');
+			final narrow:Float = FunkyArt.widthFix();
+			logoBl.scale.set(funkyLogoScale * narrow * 1.05, funkyLogoScale * 1.05);
+			FlxTween.tween(logoBl.scale, {x: funkyLogoScale * narrow, y: funkyLogoScale}, 0.5, {ease: FlxEase.cubeOut});
 
 			camGame.zoom = 1 + 0.015;
 			cameraTween[0] = FlxTween.tween(camGame, {zoom: 1}, 0.6, {ease: FlxEase.cubeOut});
 
-			menuItems.forEach(function(spr:FlxSprite)
+			menuItems.forEach(function(item:MainMenuItem)
 			{
-				spr.scale.x = 0.63;
-				spr.scale.y = 0.63;
-				FlxTween.tween(spr.scale, {x: 0.6}, 0.6, {ease: FlxEase.cubeOut});
-				FlxTween.tween(spr.scale, {y: 0.6}, 0.6, {ease: FlxEase.cubeOut});
+				item.pulse = 1.05;
+				FlxTween.tween(item, {pulse: 1}, 0.6, {ease: FlxEase.cubeOut});
 			});
 		}
 		if (Math.floor(SoundTime / BeatTime + 0.5) % 4 == 2)
 			canBeat = true;
 
-		menuItems.forEach(function(spr:FlxSprite)
-		{
-			spr.updateHitbox();
-			spr.centerOffsets();
-			spr.centerOrigin();
-		});
+		menuItems.forEach(function(item:MainMenuItem) item.place());
 
 		super.update(elapsed);
 	}
@@ -451,7 +428,7 @@ class MainMenuState extends MusicBeatState
 
 		for (i in 0...optionShit.length)
 		{
-			var option:FlxSprite = menuItems.members[i];
+			var option:MainMenuItem = menuItems.members[i];
 			if (optionTween[i] != null)
 				optionTween[i].cancel();
 			if (i != curSelected)
@@ -467,11 +444,11 @@ class MainMenuState extends MusicBeatState
 		if (cameraTween[0] != null)
 			cameraTween[0].cancel();
 
-		menuItems.forEach(function(spr:FlxSprite)
+		menuItems.forEach(function(spr:MainMenuItem)
 		{
 			if (curSelected == spr.ID)
 			{
-				FlxTween.tween(spr, {y: 360 - spr.height / 2}, 0.6, {
+				FlxTween.tween(spr, {centerY: 360}, 0.6, {
 					ease: FlxEase.backInOut
 				});
 
@@ -597,7 +574,7 @@ class MainMenuState extends MusicBeatState
 
 		final mouse = FlxG.mouse;
 		final resetUnhovered = (mouse.pressed || mouse.justReleased) #if mobile && !mouse.overlaps(virtualPad.buttonA) #end;
-		var hovered:FlxSprite = null;
+		var hovered:MainMenuItem = null;
 		for (item in menuItems.members)
 		{
 			if (item == null) continue;
@@ -632,21 +609,13 @@ class MainMenuState extends MusicBeatState
 
 		saveCurSelected = curSelected;
 
-		menuItems.forEach(function(spr:FlxSprite)
+		menuItems.forEach(function(spr:MainMenuItem)
 		{
 			if (spr.ID != curSelected)
-			{
 				spr.animation.play('idle');
-				spr.centerOffsets();
-			}
-
-			if (spr.ID == curSelected && spr.animation.curAnim.name != 'selected')
-			{
+			else if (spr.animation.curAnim.name != 'selected')
 				spr.animation.play('selected');
-				spr.centerOffsets();
-			}
-
-			spr.updateHitbox();
+			spr.place();
 		});
 	}
 

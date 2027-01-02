@@ -63,7 +63,7 @@ class OptionsState extends MusicBeatState
 		instance = this;
 
 		naviArray = [
-			new NaviData('NovaFlare Engine', ['Language','General','Graphics','User Interface','GamePlay','Game UI','Skin','Input','Audio','Maintenance'])
+			new NaviData('Funky Friday', ['Language','General','Graphics','User Interface','GamePlay','Game UI','Skin','Input','Audio','Maintenance'])
 		];
 		
 		var path = Paths.mods('stageScripts/options/');

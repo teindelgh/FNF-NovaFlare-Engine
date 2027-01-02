@@ -19,9 +19,6 @@ class InterfaceGroup extends OptionCata
 		var option:Option = new Option(this, 'customFadeSound', FLOAT, [0, 1, 1]);
 		addOption(option);
 
-		var option:Option = new Option(this, 'skipTitleVideo', BOOL);
-		addOption(option);
-
 		var option:Option = new Option(this, 'loadingScreen', BOOL);
 		addOption(option);
 

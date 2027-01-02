@@ -14,7 +14,7 @@ class CreditsState extends MusicBeatState
 	private var iconArray:Array<AttachedSprite> = [];
 
 	private var nameSave:Array<String> = [
-		"NovaFlare Engine",
+		"Engine Team",
 		"Psych Engine",
 		#if mobile
 		"mobile Team",
@@ -24,12 +24,12 @@ class CreditsState extends MusicBeatState
 
 	private var NucreditsStuff:Array<Array<Array<String>>> = [
 		[
-			['NovaFlare Engine Team'],
+			['Engine Team'],
 			[
 				'Beihu',
 				'beihu',
 				'Main Programmer',
-				'Head of NovaFlare Engine\n\n\nNothing special',
+				'Head of the engine\n\n\nNothing special',
 				'FFC0CB',
 				'https://b23.tv/QfPKw2o',
 				'https://youtube.com/@beihu235?si=BI2efmEcI8_mZoUp',
@@ -315,7 +315,7 @@ class CreditsState extends MusicBeatState
 	];
 
 	private var UncreditsStuff:Array<String> = [
-		"Nova Flare Engine Team",
+		"Engine Team",
 		"Psych Engine Team",
 		#if mobile
 		"mobile port team",

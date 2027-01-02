@@ -1006,211 +1006,40 @@ class ResultsScreen extends MusicBeatSubstate
 		}, 0);
 	}
 
-	// NewCustomFadeTransition is work for better close Substate
-	var finishCallback:Void->Void;
-	private var leTween:FlxTween = null;
-
-	var isTransIn:Bool = false;
-
-	var loadLeft:FlxSprite;
-	var loadRight:FlxSprite;
-	var loadAlpha:FlxSprite;
-	var WaterMark:FlxText;
-	var EventText:FlxText;
-
-	var loadLeftTween:FlxTween;
-	var loadRightTween:FlxTween;
-	var loadAlphaTween:FlxTween;
-	var EventTextTween:FlxTween;
-	var loadTextTween:FlxTween;
-
+	// Fades to the loading screen, then leaves the results.
 	function NewCustomFadeTransition(isReplay:Bool = false)
 	{
-		var duration:Float = 0.6;
-		var TransIn:Bool = false;
+		final duration:Float = 0.6;
+		final move:Bool = ClientPrefs.data.customFade == 'Move';
 
-		isTransIn = TransIn;
+		var screen = new general.backend.FunkyLoadingScreen(ClientPrefs.data.customFadeText ? 'Loading game..' : '');
+		screen.cameras = [camOther];
+		add(screen);
 
-		if (ClientPrefs.data.customFade == 'Move')
+		FlxG.sound.play(Paths.sound(move ? 'loading_close_move' : 'loading_close_alpha'), ClientPrefs.data.customFadeSound);
+
+		final leave = function(_:FlxTween)
 		{
-			loadRight = new FlxSprite(isTransIn ? 0 : 1280, 0).loadGraphic(Paths.image('menuExtend/CustomFadeTransition/loadingR'));
-			loadRight.scrollFactor.set();
-			loadRight.antialiasing = ClientPrefs.data.antialiasing;
-			add(loadRight);
-			loadRight.cameras = [camOther];
-			loadRight.setGraphicSize(FlxG.width, FlxG.height);
-			loadRight.updateHitbox();
-
-			loadLeft = new FlxSprite(isTransIn ? 0 : -1280, 0).loadGraphic(Paths.image('menuExtend/CustomFadeTransition/loadingL'));
-			loadLeft.scrollFactor.set();
-			loadLeft.antialiasing = ClientPrefs.data.antialiasing;
-			add(loadLeft);
-			loadLeft.cameras = [camOther];
-			loadLeft.setGraphicSize(FlxG.width, FlxG.height);
-			loadLeft.updateHitbox();
-
-			WaterMark = new FlxText(isTransIn ? 50 : -1230, 720 - 50 - 50 * 2, 0, 'NF ENGINE V' + MainMenuState.novaFlareEngineVersion, 50);
-			WaterMark.scrollFactor.set();
-			WaterMark.setFormat(Assets.getFont("assets/fonts/loadText.ttf").fontName, 50, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-			WaterMark.antialiasing = ClientPrefs.data.antialiasing;
-			add(WaterMark);
-			WaterMark.cameras = [camOther];
-
-			EventText = new FlxText(isTransIn ? 50 : -1230, 720 - 50 - 50, 0, 'LOADING . . . . . . ', 50);
-			EventText.scrollFactor.set();
-			EventText.setFormat(Assets.getFont("assets/fonts/loadText.ttf").fontName, 50, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-			EventText.antialiasing = ClientPrefs.data.antialiasing;
-			add(EventText);
-			EventText.cameras = [camOther];
-
-			FlxG.sound.play(Paths.sound('loading_close_move'), ClientPrefs.data.customFadeSound);
-			if (!ClientPrefs.data.customFadeText)
+			FlxTransitionableState.skipNextTransIn = true;
+			if (isReplay)
+				MusicBeatState.resetState();
+			else
 			{
-				EventText.text = '';
-				WaterMark.text = '';
+				Mods.loadTopMod();
+				MusicBeatState.switchState(new FreeplayState());
 			}
-			loadLeftTween = FlxTween.tween(loadLeft, {x: 0}, duration, {
-				onComplete: function(twn:FlxTween)
-				{
-					FlxTransitionableState.skipNextTransIn = true;
-					if (isReplay)
-					{
-						MusicBeatState.resetState();
-					}
-					else
-					{
-						Mods.loadTopMod();
-						MusicBeatState.switchState(new FreeplayState());
-					}
-				},
-				ease: FlxEase.expoInOut
-			});
+		};
 
-			loadRightTween = FlxTween.tween(loadRight, {x: 0}, duration, {
-				onComplete: function(twn:FlxTween)
-				{
-					if (finishCallback != null)
-					{
-						finishCallback();
-					}
-				},
-				ease: FlxEase.expoInOut
-			});
-
-			loadTextTween = FlxTween.tween(WaterMark, {x: 50}, duration, {
-				onComplete: function(twn:FlxTween)
-				{
-					if (finishCallback != null)
-					{
-						finishCallback();
-					}
-				},
-				ease: FlxEase.expoInOut
-			});
-
-			EventTextTween = FlxTween.tween(EventText, {x: 50}, duration, {
-				onComplete: function(twn:FlxTween)
-				{
-					if (finishCallback != null)
-					{
-						finishCallback();
-					}
-				},
-				ease: FlxEase.expoInOut
-			});
+		if (move)
+		{
+			screen.x = -FlxG.width;
+			FlxTween.tween(screen, {x: 0}, duration, {ease: FlxEase.expoInOut, onComplete: leave});
 		}
 		else
 		{
-			loadAlpha = new FlxSprite(0, 0).loadGraphic(Paths.image('menuExtend/CustomFadeTransition/loadingAlpha'));
-			loadAlpha.scrollFactor.set();
-			loadAlpha.antialiasing = ClientPrefs.data.antialiasing;
-			add(loadAlpha);
-			loadAlpha.cameras = [camOther];
-			loadAlpha.setGraphicSize(FlxG.width, FlxG.height);
-			loadAlpha.updateHitbox();
-
-			WaterMark = new FlxText(50, 720 - 50 - 50 * 2, 0, 'NF ENGINE V' + MainMenuState.novaFlareEngineVersion, 50);
-			WaterMark.scrollFactor.set();
-			WaterMark.setFormat(Assets.getFont("assets/fonts/loadText.ttf").fontName, 50, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-			WaterMark.antialiasing = ClientPrefs.data.antialiasing;
-			add(WaterMark);
-			WaterMark.cameras = [camOther];
-
-			EventText = new FlxText(50, 720 - 50 - 50, 0, 'LOADING . . . . . . ', 50);
-			EventText.scrollFactor.set();
-			EventText.setFormat(Assets.getFont("assets/fonts/loadText.ttf").fontName, 50, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-			EventText.antialiasing = ClientPrefs.data.antialiasing;
-			add(EventText);
-			EventText.cameras = [camOther];
-
-			FlxG.sound.play(Paths.sound('loading_close_alpha'), ClientPrefs.data.customFadeSound);
-			if (!ClientPrefs.data.customFadeText)
-			{
-				EventText.text = '';
-				WaterMark.text = '';
-			}
-			WaterMark.alpha = 0;
-			EventText.alpha = 0;
-			loadAlpha.alpha = 0;
-			loadAlphaTween = FlxTween.tween(loadAlpha, {alpha: 1}, duration, {
-				onComplete: function(twn:FlxTween)
-				{
-					FlxTransitionableState.skipNextTransIn = true;
-					if (isReplay)
-					{
-						MusicBeatState.resetState();
-					}
-					else
-					{
-						Mods.loadTopMod();
-						MusicBeatState.switchState(new FreeplayState());
-					}
-				},
-				ease: FlxEase.sineInOut
-			});
-
-			loadTextTween = FlxTween.tween(WaterMark, {alpha: 1}, duration, {
-				onComplete: function(twn:FlxTween)
-				{
-					if (finishCallback != null)
-					{
-						finishCallback();
-					}
-				},
-				ease: FlxEase.sineInOut
-			});
-
-			EventTextTween = FlxTween.tween(EventText, {alpha: 1}, duration, {
-				onComplete: function(twn:FlxTween)
-				{
-					if (finishCallback != null)
-					{
-						finishCallback();
-					}
-				},
-				ease: FlxEase.sineInOut
-			});
+			screen.alpha = 0;
+			FlxTween.tween(screen, {alpha: 1}, duration, {ease: FlxEase.sineInOut, onComplete: leave});
 		}
-	}
-
-	override function destroy()
-	{
-		if (leTween != null)
-		{
-			finishCallback();
-			leTween.cancel();
-
-			if (loadLeftTween != null)
-				loadLeftTween.cancel();
-			if (loadRightTween != null)
-				loadRightTween.cancel();
-			if (loadAlphaTween != null)
-				loadAlphaTween.cancel();
-
-			loadTextTween.cancel();
-			EventTextTween.cancel();
-		}
-		super.destroy();
 	}
 
 	/*function loadBackShader()

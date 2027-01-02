@@ -54,7 +54,7 @@ public final class NativeCrashDialog
 						final AlertDialog.Builder builder = new AlertDialog.Builder(
 							activity, android.R.style.Theme_Material_Dialog_Alert);
 						AlertDialog dialog = builder
-							.setTitle("NovaFlare Engine - Error")
+							.setTitle("Funky Friday - Error")
 							.setView(createMessageView(builder.getContext(), message))
 							.setCancelable(false)
 							.setPositiveButton("确定 / OK", new DialogInterface.OnClickListener()

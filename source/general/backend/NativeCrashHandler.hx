@@ -684,7 +684,7 @@ static LONG CALLBACK novaflare_windows_vectored_exception(EXCEPTION_POINTERS* po
 }
 
 static void novaflare_windows_show_crash_notification(EXCEPTION_POINTERS* pointers) {
-	const wchar_t* title = L"NovaFlare Engine - Error";
+	const wchar_t* title = L"Funky Friday - Error";
 
 	DWORD exceptionCode = 0;
 	ULONG_PTR exceptionAddress = 0;
@@ -917,7 +917,7 @@ static void novaflare_android_publish_crash_notification(JNIEnv* environment) {
 	const int sdk = novaflare_android_sdk_int(environment);
 	jstring channelId = environment->NewStringUTF("novaflare_native_crash");
 	jstring channelName = environment->NewStringUTF(
-		"NovaFlare Crash Reports / \\u5d29\\u6e83\\u62a5\\u544a");
+		"Funky Friday Crash Reports / \\u5d29\\u6e83\\u62a5\\u544a");
 	jclass managerClass = environment->GetObjectClass(manager);
 
 	if (sdk >= 26) {
@@ -975,7 +975,7 @@ static void novaflare_android_publish_crash_notification(JNIEnv* environment) {
 
 	if (builder != 0) {
 		novaflare_android_notification_status = 42;
-		jstring title = environment->NewStringUTF("NovaFlare Engine - Error");
+		jstring title = environment->NewStringUTF("Funky Friday - Error");
 		jstring message = environment->NewStringUTF(
 			"\\u9519\\u8bef\\u4fe1\\u606f\\u5df2\\u4fdd\\u5b58\\u81f3 crash \\u6587\\u4ef6\\u5939\\u3002\\n"
 			"Error information was saved to the crash folder.");

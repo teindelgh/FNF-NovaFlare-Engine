@@ -1,6 +1,7 @@
 package states.storyMenuState;
 
 import openfl.utils.Assets;
+import openfl.utils.AssetType;
 
 import flixel.group.FlxGroup;
 import flixel.graphics.FlxGraphic;
@@ -34,6 +35,9 @@ class StoryMenuState extends MusicBeatState
 	private static var curWeek:Int = 0;
 
 	var txtTracklist:FlxText;
+	var txtWeekSource:FlxText;
+
+	static inline final PANEL_WIDTH:Int = 278;
 
 	var grpWeekText:FlxTypedGroup<MenuItem>;
 	var grpWeekCharacters:FlxTypedGroup<MenuCharacter>;
@@ -111,7 +115,8 @@ class StoryMenuState extends MusicBeatState
 			{
 				loadedWeeks.push(weekFile);
 				WeekData.setDirectoryFromWeek(weekFile);
-				var weekThing:MenuItem = new MenuItem(0, bgSprite.y + 396, weekFile.fileName);
+				var weekThing:MenuItem = new MenuItem(0, bgSprite.y + 396, weekFile.fileName, weekFile.weekName);
+				weekThing.fitInside(380, 110);
 				weekThing.y += ((weekThing.height + 20) * num);
 				weekThing.targetY = num;
 				grpWeekText.add(weekThing);
@@ -127,7 +132,7 @@ class StoryMenuState extends MusicBeatState
 					lock.frames = ui_tex;
 					lock.animation.addByPrefix('lock', 'lock');
 					lock.animation.play('lock');
-					lock.ID = i;
+					lock.ID = num; // its week's place in grpWeekText
 					grpLocks.add(lock);
 				}
 				num++;
@@ -135,10 +140,10 @@ class StoryMenuState extends MusicBeatState
 		}
 
 		WeekData.setDirectoryFromWeek(loadedWeeks[0]);
-		var charArray:Array<String> = loadedWeeks[0].weekCharacters;
+		var charArray:Array<String> = portraitNames(loadedWeeks[0].weekCharacters);
 		for (char in 0...3)
 		{
-			var weekCharacterThing:MenuCharacter = new MenuCharacter((FlxG.width * 0.25) * (1 + char) - 150, charArray[char]);
+			var weekCharacterThing:MenuCharacter = new MenuCharacter((FlxG.width * 0.25) * (1 + char) - 260, charArray[char]);
 			weekCharacterThing.y += 70;
 			grpWeekCharacters.add(weekCharacterThing);
 		}
@@ -146,7 +151,9 @@ class StoryMenuState extends MusicBeatState
 		difficultySelectors = new FlxGroup();
 		add(difficultySelectors);
 
-		leftArrow = new FlxSprite(grpWeekText.members[0].x + grpWeekText.members[0].width + 10, grpWeekText.members[0].y + 10);
+		// Anchored to the right edge: placing them after the first week's picture
+		// pushed the right arrow off the screen when that picture was wide.
+		leftArrow = new FlxSprite(FlxG.width - 440, bgSprite.y + 420);
 		leftArrow.antialiasing = ClientPrefs.data.antialiasing;
 		leftArrow.frames = ui_tex;
 		leftArrow.animation.addByPrefix('idle', "arrow left");
@@ -179,15 +186,29 @@ class StoryMenuState extends MusicBeatState
 
 		add(grpWeekCharacters);
 
-		var tracksSprite:FlxSprite = new FlxSprite(FlxG.width * 0.07, bgSprite.y + 425).loadGraphic(Paths.image('Menu_Tracks'));
+		// The song list has its own panel, clear of the touch D-pad.
+		final panelX:Float = FlxG.width - PANEL_WIDTH - 12;
+		var panel:FlxSprite = new FlxSprite(panelX, 68).makeGraphic(PANEL_WIDTH, 362, 0xC0000000);
+		add(panel);
+
+		var tracksSprite:FlxSprite = new FlxSprite(0, 80).loadGraphic(Paths.image('Menu_Tracks'));
 		tracksSprite.antialiasing = ClientPrefs.data.antialiasing;
+		tracksSprite.x = panelX + (PANEL_WIDTH - tracksSprite.width) / 2;
 		add(tracksSprite);
 
-		txtTracklist = new FlxText(FlxG.width * 0.05, tracksSprite.y + 60, 0, "", 32);
+		txtTracklist = new FlxText(panelX + 9, 132, PANEL_WIDTH - 18, "", 28);
 		txtTracklist.alignment = CENTER;
 		txtTracklist.font = rankText.font;
 		txtTracklist.color = 0xFFe55777;
+		txtTracklist.antialiasing = ClientPrefs.data.antialiasing;
 		add(txtTracklist);
+
+		// Which mod the week comes from, and where you are in the list.
+		txtWeekSource = new FlxText(panelX + 9, 380, PANEL_WIDTH - 18, "", 16);
+		txtWeekSource.alignment = CENTER;
+		txtWeekSource.font = rankText.font;
+		txtWeekSource.antialiasing = ClientPrefs.data.antialiasing;
+		add(txtWeekSource);
 		// add(rankText);
 		add(scoreText);
 		add(txtWeekTitle);
@@ -392,13 +413,19 @@ class StoryMenuState extends MusicBeatState
 
 		var diff:String = Difficulty.getString(curDifficulty);
 		var newImage:FlxGraphic = Paths.image('menudifficulties/' + Paths.formatToSongPath(diff));
+		if (newImage == null) // no picture for this difficulty: write its name
+			newImage = general.backend.TextGraphic.make(diff, 48, 300);
 		// trace(Mods.currentModDirectory + ', menudifficulties/' + Paths.formatToSongPath(diff));
 
 		if (sprDifficulty.graphic != newImage)
 		{
 			sprDifficulty.loadGraphic(newImage);
-			sprDifficulty.x = leftArrow.x + 60;
-			sprDifficulty.x += (308 - sprDifficulty.width) / 3;
+			// Shrink to fit and centre between the two arrows.
+			final room:Float = rightArrow.x - leftArrow.x - leftArrow.width - 8;
+			final shrink:Float = Math.min(1, Math.min(room / sprDifficulty.frameWidth, 90 / sprDifficulty.frameHeight));
+			sprDifficulty.scale.set(shrink, shrink);
+			sprDifficulty.updateHitbox();
+			sprDifficulty.x = (leftArrow.x + leftArrow.width + rightArrow.x - sprDifficulty.width) / 2;
 			sprDifficulty.alpha = 0;
 			sprDifficulty.y = leftArrow.y - 15;
 
@@ -459,7 +486,17 @@ class StoryMenuState extends MusicBeatState
 		}
 		else
 		{
-			bgSprite.loadGraphic(Paths.image('menubackgrounds/menu_' + assetName));
+			final art:FlxGraphic = Paths.image('menubackgrounds/menu_' + assetName);
+			if (art == null)
+				bgSprite.visible = false;
+			else
+			{
+				bgSprite.loadGraphic(art);
+				bgSprite.scale.set(1, 1);
+				if (bgSprite.frameWidth > FlxG.width || bgSprite.frameHeight > 386)
+					bgSprite.scale.set(FlxG.width / bgSprite.frameWidth, 386 / bgSprite.frameHeight);
+				bgSprite.updateHitbox();
+			}
 		}
 		PlayState.storyWeek = curWeek;
 
@@ -485,7 +522,40 @@ class StoryMenuState extends MusicBeatState
 		var leWeek:WeekData = WeekData.weeksLoaded.get(name);
 		return (!leWeek.startUnlocked
 			&& leWeek.weekBefore.length > 0
-			&& (!weekCompleted.exists(leWeek.weekBefore) || !weekCompleted.get(leWeek.weekBefore)));
+			&& !WeekData.isWeekBeaten(leWeek.weekBefore, leWeek.folder, weekCompleted));
+	}
+
+	/**
+	 * The portrait to show, or none. A week naming a portrait that does not
+	 * exist used to get a second Boyfriend in its place.
+	 */
+	/** The middle slot is Boyfriend; a side slot repeating it (a week left on defaults) stays empty. */
+	function portraitNames(names:Array<String>):Array<String>
+	{
+		final shown:Array<String> = [for (name in names) portraitName(name)];
+		for (side in [0, 2])
+			if (shown[side] == shown[1])
+				shown[side] = '';
+		return shown;
+	}
+
+	function portraitName(name:String):String
+	{
+		if (name == null || name.length == 0)
+			return '';
+		return Paths.fileExists('images/menucharacters/$name.json', TEXT) ? name : '';
+	}
+
+	/** The mod a week belongs to, as written in its pack.json. */
+	function sourceName(week:WeekData):String
+	{
+		if (StringTools.startsWith(week.fullName, 'origin-'))
+			return "Friday Night Funkin'";
+		if (week.folder == null || week.folder.length == 0 || week.folder == '/')
+			return 'Mods';
+		final pack:Dynamic = Mods.getPack(week.folder);
+		final name:String = (pack != null && pack.name != null) ? Std.string(pack.name) : week.folder;
+		return name.length > 26 ? name.substr(0, 24) + '...' : name;
 	}
 
 	function updateText()
@@ -493,7 +563,7 @@ class StoryMenuState extends MusicBeatState
 		var weekArray:Array<String> = loadedWeeks[curWeek].weekCharacters;
 		for (i in 0...grpWeekCharacters.length)
 		{
-			grpWeekCharacters.members[i].changeCharacter(weekArray[i]);
+			grpWeekCharacters.members[i].changeCharacter(portraitNames(weekArray)[i]);
 		}
 
 		var leWeek:WeekData = loadedWeeks[curWeek];
@@ -503,10 +573,13 @@ class StoryMenuState extends MusicBeatState
 			trackList.add(song[0]);
 			trackList.add('\n');
 		}
-		txtTracklist.text = trackList.toString().toUpperCase();
+		// Long weeks and long names get smaller letters to stay in the panel.
+		txtTracklist.size = 28;
+		txtTracklist.text = StringTools.rtrim(trackList.toString()).toUpperCase();
+		while (txtTracklist.height > 240 && txtTracklist.size > 12)
+			txtTracklist.size -= 2;
 
-		txtTracklist.screenCenter(X);
-		txtTracklist.x -= FlxG.width * 0.35;
+		txtWeekSource.text = sourceName(leWeek) + '\n' + (curWeek + 1) + ' / ' + loadedWeeks.length;
 
 		#if !switch
 		intendedScore = Highscore.getWeekScore(loadedWeeks[curWeek].fullName, curDifficulty);
